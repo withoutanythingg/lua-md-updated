@@ -16,7 +16,10 @@
         { "title": "Game", "href": "/game" },
         { "title": "World (explorer.*)", "href": "/world" },
         { "title": "Instance", "href": "/instance" },
+        { "title": "Vector2", "href": "/vector2" },
         { "title": "Vector3", "href": "/vector3" },
+        { "title": "Color3", "href": "/color3" },
+        { "title": "CFrame", "href": "/cframe" },
         { "title": "Camera", "href": "/camera" }
       ]
     },
@@ -25,7 +28,8 @@
       "pages": [
         { "title": "Draw (draw.*)", "href": "/drawing" },
         { "title": "Windows & controls", "href": "/ui" },
-        { "title": "Input (`input.*`)", "href": "/input" }
+        { "title": "Input (`input.*`)", "href": "/input" },
+        { "title": "Task (`task.*`)", "href": "/task" }
       ]
     },
     {

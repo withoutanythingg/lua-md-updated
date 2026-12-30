@@ -44,6 +44,23 @@ end
 
 Alias: `children()`.
 
+## Child collection helpers
+
+```lua
+print(object:GetChildCount())
+local parts = object:GetChildrenOfClass("Part")
+local maybeHead = character:WaitForChild("Head")
+```
+
+| Method | Return |
+| --- | --- |
+| `GetChildCount()` | Number of direct children. |
+| `GetChildrenOfClass(className, inherited?)` | Array of matching direct children. |
+| `WaitForChild(name)` | Matching child or `nil`. |
+
+`WaitForChild` is deliberately non-blocking in the external bridge. Poll it on
+the next frame when an object may not exist yet; it never freezes the host.
+
 ## `GetDescendants` → table
 
 Returns all descendants recursively as a one-indexed Lua array.
@@ -128,7 +145,7 @@ local fullName = object.FullName
 
 The bridge also exposes context properties when supported by the object:
 `Character`, `Humanoid`, `Team`, `DisplayName`, `UserId`, `Position`, `Size`,
-`Velocity`, `Rotation`, `MoveDirection`, `CanCollide`, `Anchored`, `Color3`,
+`CFrame`, `Velocity`, `Rotation`, `MoveDirection`, `CanCollide`, `Anchored`, `Color3`,
 `RigType`, `Text`, `MeshId`, `SpecialMeshId`, `Dimensions`, `ViewMatrix`,
 `TickRate`, `Health`, `MaxHealth`, `GameId`, and `PlaceId`.
 
@@ -149,7 +166,7 @@ part:GetMaxHealth()
 part:GetRigType()
 ```
 
-Other readers include `GetText`, `GetDimensions`, `GetViewMatrix`,
+Other readers include `GetCFrame`, `GetText`, `GetDimensions`, `GetViewMatrix`,
 `GetTickRate`, `GetAttribute`, `GetAttributeFloat`, `GetMeshId`,
 `GetSpecialMeshId`, `GetPrimaryPart`, `FindEquippedWeaponModel`,
 `GetModelInstance`, `GetAdornee`, and `GetCamera`.

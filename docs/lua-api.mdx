@@ -32,6 +32,16 @@ split into the library tabs in the sidebar.
 
 Aliases: `create`, `stop`, `stop_all`, `is_running`, `set_interval`.
 
+## Task (`task.*`)
+
+| Method | Return | Signature |
+| --- | --- | --- |
+| `task.spawn` | integer | `spawn(callback)` |
+| `task.defer` | integer | Alias for `spawn(callback)` |
+| `task.delay` | integer | `delay(milliseconds, callback)` |
+| `task.cancel` | — | `cancel(id)` |
+| `task.is_running` | boolean | `is_running(id)` |
+
 ## Game (`game`, `Workspace`, `Players`)
 
 | Method/property | Return | Description |
@@ -87,6 +97,9 @@ Paths accept `.` or `/` separators.
 | `GetParent()` | Instance? |
 | `GetAddress()` | integer |
 | `GetChildren()` | table |
+| `GetChildCount()` | integer |
+| `GetChildrenOfClass(className, inherited?)` | table |
+| `WaitForChild(name)` | Instance?; non-blocking |
 | `GetDescendants()` | table |
 | `FindFirstChild(name, recursive?)` | Instance? |
 | `FindFirstChildOfClass(className)` | Instance? |
@@ -170,6 +183,48 @@ Common aliases: `Name`, `name`, `ClassName`, `class_name`, `FullName`, `path`,
 | `vector:Lerp(goal, alpha)` | Vector3 |
 
 Operators: `+`, `-`, scalar `*`, scalar `/`, unary `-`, and `==`.
+
+## Vector2 (`Vector2.*`)
+
+| API | Return |
+| --- | --- |
+| `Vector2.New(x?, y?)` / `Vector2.new` | Vector2 |
+| `vector.X`, `vector.Y` | number |
+| `vector.Magnitude` | number |
+| `vector.Unit` | Vector2 |
+| `vector:Dot(other)` | number |
+| `vector:Lerp(goal, alpha)` | Vector2 |
+
+Operators: `+`, `-`, scalar/component `*`, scalar/component `/`, unary `-`, and
+`==`.
+
+## Color3 (`Color3.*`)
+
+| API | Return |
+| --- | --- |
+| `Color3.New(r?, g?, b?, a?)` | Color3, normalized components |
+| `Color3.FromRGB(r, g, b, a?)` | Color3, `0..255` components |
+| `Color3.FromHex(value)` | Color3 from `RRGGBB` or `RRGGBBAA` |
+| `color.R`, `color.G`, `color.B`, `color.A` | number |
+| `color:Lerp(other, alpha)` | Color3 |
+| `color:ToTable()` | RGBA table |
+
+Color3 userdata can be passed directly to Drawing methods.
+
+## CFrame (`CFrame.*`)
+
+| API | Return |
+| --- | --- |
+| `CFrame.New(x?, y?, z?)` / `CFrame.new` | CFrame |
+| `CFrame.New(Vector3)` | CFrame |
+| `CFrame.LookAt(position, target)` | CFrame |
+| `frame.Position` | Vector3 |
+| `frame.RightVector`, `UpVector`, `LookVector` | Vector3 |
+| `frame:Lerp(goal, alpha)` | CFrame |
+| `frame:ToMatrix()` | 12-number table |
+
+`Instance.CFrame`, `Instance:GetCFrame()`, and `Instance:SetCFrame` are
+available for supported geometry and camera objects.
 
 ## Draw primitives (`draw.*`)
 

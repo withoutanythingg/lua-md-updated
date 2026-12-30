@@ -1,9 +1,9 @@
 ---
-title: Thread & runtime
-description: Script lifecycle, callbacks, standard Lua libraries, and execution rules.
+title: Thread library
+description: Scheduled Lua callbacks, script lifecycle, and execution rules.
 ---
 
-# Thread & runtime
+# Thread library
 
 ## How a script runs
 
@@ -11,9 +11,115 @@ When you press **Execute**, the editor creates a fresh Lua 5.4 state, opens the
 standard Lua libraries, registers the Melatonin bridge, and runs the current
 file. The previous script state is stopped before the new one starts.
 
-There is no custom `thread.spawn` or `thread.create` function in the bridge.
-For frame work use `on_frame(dt)`. For cooperative Lua work, use the standard
-Lua `coroutine` library.
+The global `thread` table is a cooperative scheduler. It does not create native
+worker threads: callbacks are pumped on the render thread, where it is safe to
+access Explorer, Lua state, and the drawing library.
+
+## `thread.Create`
+
+Registers a recurring callback and returns an integer ID. The default interval
+is `100` milliseconds. The callback receives no arguments.
+
+```lua
+local id = thread.Create(function()
+    print("tick")
+end)
+
+local slowId = thread.Create(function()
+    print("slow tick")
+end, 500)
+```
+
+Signature:
+
+```lua
+thread.Create(callback, interval_ms?) -> integer
+```
+
+There can be at most `64` active callbacks. The interval is clamped to
+`1..3_600_000` milliseconds. Keep callbacks short; a callback runs on the same
+execution path as the script.
+
+## `thread.Stop`
+
+Stops one callback and releases its Lua function reference. An unknown ID is a
+silent no-op.
+
+```lua
+thread.Stop(id)
+```
+
+## `thread.StopAll`
+
+Stops every callback belonging to the current script. It is also called
+automatically when the script is replaced, deleted, or errors.
+
+```lua
+thread.StopAll()
+```
+
+## `thread.IsRunning`
+
+```lua
+local id = thread.Create(function() end, 1000)
+print(thread.IsRunning(id)) -- true
+thread.Stop(id)
+print(thread.IsRunning(id)) -- false
+```
+
+Signature:
+
+```lua
+thread.IsRunning(id) -> boolean
+```
+
+## `thread.SetInterval`
+
+Updates an existing callback interval and resets its next deadline. Unknown IDs
+are ignored.
+
+```lua
+local id = thread.Create(function()
+    print("poll")
+end, 100)
+
+thread.SetInterval(id, 1000)
+```
+
+Signature:
+
+```lua
+thread.SetInterval(id, interval_ms)
+```
+
+Lowercase aliases are available: `thread.create`, `thread.stop`,
+`thread.stop_all`, `thread.is_running`, and `thread.set_interval`.
+
+## A polling task
+
+```lua
+local pollId
+
+pollId = thread.Create(function()
+    local root = explorer.root()
+    if root then
+        print("PlaceId:", root:PlaceID())
+    end
+end, 1000)
+
+-- Stop it later from another callback or a button.
+-- thread.Stop(pollId)
+
+function on_frame()
+    draw.Clear()
+end
+```
+
+## Frame callback and coroutines
+
+For per-frame work use `on_frame(dt)`. The standard Lua `coroutine` library is
+also available for cooperative Lua functions, but it does not create a native
+thread and should not be used to call the bridge concurrently.
 
 ## `on_frame(dt)`
 

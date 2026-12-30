@@ -7,7 +7,7 @@
       "group": "Lua scripting",
       "pages": [
         { "title": "Getting started", "href": "/" },
-        { "title": "Thread & runtime", "href": "/runtime" },
+        { "title": "Thread library", "href": "/runtime" },
         { "title": "Game", "href": "/game" },
         { "title": "World & Explorer", "href": "/world" },
         { "title": "Instance objects", "href": "/instance" },

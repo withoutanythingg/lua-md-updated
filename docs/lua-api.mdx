@@ -24,6 +24,26 @@ local name = part and part:GetName()
 Invalid Explorer lookups return `nil`. Check the result before calling a method
 on it.
 
+## Thread library
+
+The global `thread` table schedules callbacks on the render thread. It is safe
+to use Explorer and drawing APIs from a callback, but callbacks must remain
+short because they share the script execution path.
+
+```lua
+local id = thread.Create(function()
+    print("poll")
+end, 250)
+
+print(thread.IsRunning(id))
+thread.SetInterval(id, 1000)
+thread.Stop(id)
+```
+
+Methods: `Create(callback, interval_ms?)`, `Stop(id)`, `StopAll()`,
+`IsRunning(id)`, and `SetInterval(id, interval_ms)`. Lowercase aliases are also
+available. See [Thread library](/runtime) for lifecycle and complete examples.
+
 ## Runtime and logging
 
 ### `on_frame(dt)`

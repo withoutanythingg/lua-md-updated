@@ -1,59 +1,91 @@
 ---
-title: Input & projection
-description: Keyboard state, mouse coordinates, screen size, and world projection.
+title: Input (`draw.*`)
+description: Keyboard state, mouse coordinates, screen size, and projection.
 ---
 
-# Input & projection
+# Input (`draw.*`)
 
-## Keyboard
+Input helpers are part of the `draw` library because they use the same screen
+coordinate system as the drawing and control functions.
 
-The input methods use Windows virtual-key codes from `0` to `255`.
+## `draw.IsKeyPressed` → boolean
+
+Returns `true` on the transition where a virtual key is pressed.
+
+### Signature
+
+```lua
+function draw.IsKeyPressed(key: integer) -> boolean
+```
+
+### Example
 
 ```lua
 if draw.IsKeyPressed(45) then -- VK_INSERT
     draw.SetWindowOpen("menu", not draw.IsWindowOpen("menu"))
 end
+```
 
+## `draw.IsKeyDown` → boolean
+
+Returns `true` while a virtual key is held.
+
+### Signature
+
+```lua
+function draw.IsKeyDown(key: integer) -> boolean
+```
+
+### Example
+
+```lua
 if draw.IsKeyDown(0x20) then -- VK_SPACE
     print("space is held")
 end
 ```
 
-Methods:
+Key values are Windows virtual-key codes from `0` to `255`.
 
-- `draw.IsKeyPressed(key) -> boolean` — true on the press transition.
-- `draw.IsKeyDown(key) -> boolean` — true while the key is held.
+## `draw.GetScreenSize` → number, number
 
-## Mouse and screen
+Returns the current game window width and height in pixels.
 
 ```lua
 local width, height = draw.GetScreenSize()
-local mouseX, mouseY = draw.GetMousePosition()
-
-draw.Text(20, 20, string.format("mouse %.0f %.0f", mouseX, mouseY),
-    { R = 235, G = 240, B = 245, A = 255 }, 14)
+print(width, height)
 ```
 
-Methods:
+## `draw.GetMousePosition` → number, number
 
-- `draw.GetScreenSize() -> width, height`
-- `draw.GetMousePosition() -> x, y`
+Returns the current mouse position in the same coordinate system as draw calls.
 
-Coordinates are relative to the game window and use the same coordinate system
-as the drawing primitives.
+```lua
+local mouseX, mouseY = draw.GetMousePosition()
+draw.CircleFilled(mouseX, mouseY, 4, { R = 255, G = 255, B = 255, A = 255 }, 16)
+```
 
-## WorldToScreen
+## `draw.WorldToScreen` → number, number, boolean
 
-Pass either a `Vector3` or three numeric coordinates:
+Projects a world position to screen coordinates.
+
+### Signatures
+
+```lua
+function draw.WorldToScreen(position: Vector3) -> x, y, visible
+function draw.WorldToScreen(x, y, z) -> screen_x, screen_y, visible
+```
+
+### Example
 
 ```lua
 local x, y, visible = draw.WorldToScreen(Vector3.new(0, 5, 0))
-local x2, y2, visible2 = draw.WorldToScreen(0, 5, 0)
+if visible then
+    draw.OutlinedText(x, y, "point",
+        { R = 255, G = 255, B = 255, A = 255 }, 13)
+end
 ```
 
-The function returns screen `x`, screen `y`, and a boolean. Only draw a point
-when `visible` is true. When the visual engine is unavailable it returns
-`-1, -1, false`.
+When the visual engine is unavailable, the function returns `-1, -1, false`.
 
 ## Key-controlled window
 
@@ -62,14 +94,13 @@ local menu = true
 
 function on_frame()
     draw.Clear()
-    if draw.IsKeyPressed(45) then
-        menu = not menu
-    end
+    if draw.IsKeyPressed(45) then menu = not menu end
 
     if menu then
         local open, x, y = draw.BeginWindow("menu", 60, 60, 280, 150, "Menu")
         if open then
-            draw.Text(x + 16, y + 52, "Press Insert to hide", { 1, 1, 1, 1 }, 14)
+            draw.Text(x + 16, y + 52, "Press Insert to hide",
+                { 1, 1, 1, 1 }, 14)
         end
         draw.EndWindow()
     end

@@ -1,68 +1,144 @@
 ---
-title: Game
-description: DataModel, services, Players, game IDs, and global roots.
+title: Game (`game.*`)
+description: DataModel, services, Players, Workspace, and game identifiers.
 ---
 
-# Game
+# Game (`game.*`)
+
+The bridge exposes the DataModel as `game` and the two commonly used services
+as global values: `workspace`/`Workspace` and `Players`/`players`.
 
 ## Global objects
 
-The bridge exposes these globals:
-
-| Global | Meaning |
-| --- | --- |
-| `game` | DataModel root. |
-| `workspace` / `Workspace` | Workspace instance. |
-| `Players` / `players` | Players service. |
-| `Vector3` | Vector constructor and methods. |
-| `draw` | Drawing and UI library. |
-| `explorer` | Root and path lookup helpers. |
-
-## DataModel methods
-
 ```lua
-local gameId = game:GameID()
-local placeId = game:PlaceID()
-local workspace = game:GetService("Workspace")
-local players = game:GetService("Players")
+local root = game
+local ws = workspace
+local players = Players
 ```
 
-`GetService(name)` returns a matching service instance when it is available.
-Unknown or unavailable services return `nil`.
+| Global | Type | Meaning |
+| --- | --- | --- |
+| `game` | Instance | DataModel root. |
+| `workspace`, `Workspace` | Instance | Workspace service. |
+| `Players`, `players` | Instance | Players service. |
+| `Vector3` | Library | Vector constructor. |
+| `draw` | Library | Drawing and UI primitives. |
+| `thread` | Library | Scheduled callbacks. |
+| `explorer` | Library | Root and path lookups. |
 
-## Players
+## `game:GameID` → integer
+
+Returns the universe/game ID stored on the current DataModel.
+
+### Signature
 
 ```lua
-local localPlayer = Players:GetLocalPlayer()
-local character = localPlayer and localPlayer:GetCharacter()
-local humanoid = localPlayer and localPlayer:GetHumanoid()
+function game:GameID() -> integer
+```
 
-if localPlayer then
-    print(localPlayer:GetName())
-    print(localPlayer:GetDisplayName())
-    print(localPlayer:GetUserId())
+### Example
+
+```lua
+print("GameId:", game:GameID())
+```
+
+`GameID` is also available as the read-only `game.GameId` property.
+
+## `game:PlaceID` → integer
+
+Returns the place ID stored on the current DataModel.
+
+### Signature
+
+```lua
+function game:PlaceID() -> integer
+```
+
+### Example
+
+```lua
+print("PlaceId:", game:PlaceID())
+```
+
+`PlaceID` is also available as the read-only `game.PlaceId` property.
+
+## `game:GetService` → Instance?
+
+Returns a supported service by name. `Workspace` and `Players` are the core
+services exposed by the current external bridge.
+
+### Signature
+
+```lua
+function game:GetService(name: string) -> Instance?
+```
+
+### Example
+
+```lua
+local ws = game:GetService("Workspace")
+local players = game:GetService("Players")
+
+if ws then
+    print(ws:GetName())
 end
 ```
 
-Player helpers:
+Unknown services return `nil`; check the result before using it.
 
-- `Players:GetLocalPlayer()`
-- `player:GetCharacter()`
-- `player:GetHumanoid()`
-- `player:GetUserId()`
-- `player:GetDisplayName()`
-- `player:GetHumanoidDisplayName()`
-- `player:GetModelInstance()`
+## `Players:GetLocalPlayer` → Instance?
 
-## Game status overlay
+Returns the local Player instance when the player cache is ready.
+
+### Signature
+
+```lua
+function Players:GetLocalPlayer() -> Instance?
+```
+
+### Example
+
+```lua
+local localPlayer = Players:GetLocalPlayer()
+if localPlayer then
+    print(localPlayer:GetName(), localPlayer:GetUserId())
+end
+```
+
+## Player helpers
+
+These methods are available on a Player instance:
+
+```lua
+local player = Players:GetLocalPlayer()
+local character = player and player:GetCharacter()
+local humanoid = player and player:GetHumanoid()
+
+if player then
+    print(player:GetDisplayName())
+    print(player:GetHumanoidDisplayName())
+    print(player:GetUserId())
+    print(player:GetModelInstance())
+end
+```
+
+| Method | Return |
+| --- | --- |
+| `GetCharacter()` | Character Instance or `nil`. |
+| `GetHumanoid()` | Humanoid Instance or `nil`. |
+| `GetUserId()` | Integer. |
+| `GetDisplayName()` | String. |
+| `GetHumanoidDisplayName()` | String. |
+| `GetModelInstance()` | Model Instance or `nil`. |
+
+## Game status example
 
 ```lua
 local color = { R = 80, G = 210, B = 191, A = 255 }
 
 function on_frame()
     draw.Clear()
-    local root = explorer.root()
-    draw.Text(24, 24, "GameId: " .. tostring(root and root:GameID() or 0), color, 14)
-    draw.Text(24, 48, "PlaceId: " .. tostring(root and root:PlaceID() or 0), color, 14)
+    draw.Text(24, 24, "GameId: " .. tostring(game:GameID()), color, 14)
+    draw.Text(24, 48, "PlaceId: " .. tostring(game:PlaceID()), color, 14)
 end
 ```

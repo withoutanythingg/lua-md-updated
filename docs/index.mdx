@@ -1,28 +1,48 @@
 ---
 title: Lua scripting
-description: How to write and run Lua scripts in Melatonin.
+description: Complete Lua bridge documentation for Melatonin.
 ---
 
-# Melatonin Lua scripting
+# Melatonin Lua API
 
-Scripts run in the built-in Lua 5.4 editor. A script is loaded once when you
-press **Execute**. If it defines `on_frame(dt)`, that function is called every
-render frame until the script is stopped or replaced.
+This documentation describes the Lua bridge exposed by the built-in script
+editor. Every library is documented separately in the sidebar. Each method
+page uses the same format as the reference: return type, signature, parameters,
+and a runnable example.
 
-The documentation is split by library so you can find a function without
-searching through one large page:
+## Runtime model
 
-- [Thread library](/runtime) — scheduled callbacks, script lifecycle, `on_frame`, and logging.
-- [Game](/game) — `game`, `Players`, IDs, and services.
-- [World & Explorer](/world) — roots, paths, descendants, and world objects.
-- [Instance objects](/instance) — properties and hierarchy methods.
-- [Camera](/camera) — camera state and projection helpers.
-- [Vector3](/vector3) — vectors, operators, and geometry helpers.
-- [Drawing library](/drawing) — all screen primitives and player tracking.
-- [Windows & controls](/ui) — draggable Lua windows, buttons, toggles, and sliders.
-- [Input & projection](/input) — keyboard, mouse, screen size, and world-to-screen.
-- [Writing values](/writes) — typed setters, compact `Set`/`Write`, and read-back.
-- [API reference](/lua-api) — the complete method index at the end.
+1. Press **Execute** to create a fresh Lua 5.4 state.
+2. The standard Lua libraries and Melatonin libraries are registered.
+3. The current file is executed once.
+4. `on_frame(dt)` runs once per rendered frame when it is defined.
+5. Pressing Execute again stops the previous state and clears its callbacks.
+
+Scripts are UTF-8 `.lua` files in the `scripts` directory next to `main.exe`.
+
+## Libraries
+
+### Core
+
+- [Thread (`thread.*`)](/runtime)
+- [Game (`game`, `Players`, `Workspace`)](/game)
+- [World (`explorer.*`)](/world)
+- [Instance (`Instance` userdata)](/instance)
+- [Vector3 (`Vector3.*`)](/vector3)
+- [Camera (`camera` methods)](/camera)
+
+### Rendering and interaction
+
+- [Draw (`draw.*`)](/drawing)
+- [Windows and controls](/ui)
+- [Input and projection](/input)
+
+### Data and reference
+
+- [Writing values](/writes)
+- [Complete API reference](/lua-api)
+
+## Minimal script
 
 ## Minimal script
 
@@ -37,17 +57,6 @@ function on_frame(dt)
 end
 ```
 
-## Script lifecycle
-
-- **Execute** creates a fresh Lua state and runs the current file.
-- The previous script state is stopped before the new one starts.
-- `on_frame(dt)` is optional; without it the script can still inspect the game
-  once during startup and draw persistent tracked commands.
-- `print`, `melatonin.log`, `warn`, and `error` write to the Console panel.
-- A runaway script is stopped after the instruction budget is exceeded.
-
-Scripts are UTF-8 `.lua` files in the `scripts` directory next to `main.exe`.
-
 ## Recommended frame pattern
 
 ```lua
@@ -56,25 +65,5 @@ function on_frame(dt)
 
     -- Read state, update local variables, then draw the current frame.
     -- Keep widget IDs stable between frames.
-end
-```
-
-## First useful example
-
-```lua
-local teal = { R = 80, G = 210, B = 191, A = 255 }
-local windowId = "status_window"
-
-function on_frame(dt)
-    draw.Clear()
-
-    local open, x, y = draw.BeginWindow(windowId, 40, 40, 360, 150, "Game status")
-    if open then
-        local root = explorer.root()
-        local placeId = root and root:PlaceID() or 0
-        draw.Text(x + 16, y + 48, "PlaceId: " .. tostring(placeId), teal, 14)
-        draw.Text(x + 16, y + 72, "Frame: " .. string.format("%.3f s", dt), teal, 14)
-    end
-    draw.EndWindow()
 end
 ```

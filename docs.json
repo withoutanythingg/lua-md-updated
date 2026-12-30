@@ -4,19 +4,39 @@
   "description": "Lua scripting API for the Melatonin menu port.",
   "sidebar": [
     {
-      "group": "Lua scripting",
+      "group": "Overview",
       "pages": [
-        { "title": "Getting started", "href": "/" },
-        { "title": "Thread library", "href": "/runtime" },
+        { "title": "Getting started", "href": "/" }
+      ]
+    },
+    {
+      "group": "Core libraries",
+      "pages": [
+        { "title": "Thread (thread.*)", "href": "/runtime" },
         { "title": "Game", "href": "/game" },
-        { "title": "World & Explorer", "href": "/world" },
-        { "title": "Instance objects", "href": "/instance" },
-        { "title": "Camera", "href": "/camera" },
+        { "title": "World (explorer.*)", "href": "/world" },
+        { "title": "Instance", "href": "/instance" },
         { "title": "Vector3", "href": "/vector3" },
-        { "title": "Drawing library", "href": "/drawing" },
+        { "title": "Camera", "href": "/camera" }
+      ]
+    },
+    {
+      "group": "Rendering & interaction",
+      "pages": [
+        { "title": "Draw (draw.*)", "href": "/drawing" },
         { "title": "Windows & controls", "href": "/ui" },
-        { "title": "Input & projection", "href": "/input" },
-        { "title": "Writing values", "href": "/writes" },
+        { "title": "Input", "href": "/input" }
+      ]
+    },
+    {
+      "group": "Data",
+      "pages": [
+        { "title": "Writing values", "href": "/writes" }
+      ]
+    },
+    {
+      "group": "Reference",
+      "pages": [
         { "title": "API reference", "href": "/lua-api" }
       ]
     }

@@ -1,66 +1,116 @@
 ---
-title: Camera
-description: Camera access, camera writes, field of view, and projection.
+title: Camera (`camera` methods)
+description: Camera access, camera state, field of view, and projection.
 ---
 
-# Camera
+# Camera (`camera` methods)
 
-## Get the active camera
+The active camera is returned by `Workspace:GetCamera()`. It is represented by
+the same Instance userdata as the rest of the bridge.
+
+## `workspace:GetCamera` → Instance?
+
+Returns the active camera object.
+
+### Example
 
 ```lua
-local workspace = explorer.workspace()
-local camera = workspace and workspace:GetCamera()
-
+local camera = workspace:GetCamera()
 if camera then
     print(camera:GetCameraPosition())
-    print(camera:GetCameraRotation())
-    print(camera:GetDimensions())
-    print(camera:GetViewMatrix())
 end
 ```
 
-The camera is represented by the same `Instance` userdata as other Explorer
-objects. Its camera-specific readers are `GetCameraPosition`,
-`GetCameraRotation`, `GetDimensions`, and `GetViewMatrix`.
+## `camera:GetCameraPosition` → Vector3
 
-## Camera writes
+Returns the camera position.
 
 ```lua
-if camera then
-    camera:SetCameraPosition(Vector3.new(0, 10, 0))
-    camera:SetCameraType(0)
+local position = camera:GetCameraPosition()
+print(position.X, position.Y, position.Z)
+```
+
+## `camera:GetCameraRotation` → table
+
+Returns the camera rotation matrix.
+
+```lua
+local rotation = camera:GetCameraRotation()
+```
+
+## `camera:GetDimensions` → Vector3
+
+Returns the visual engine dimensions.
+
+```lua
+local dimensions = camera:GetDimensions()
+print(dimensions.X, dimensions.Y)
+```
+
+## `camera:GetViewMatrix` → table
+
+Returns the current view matrix used by projection.
+
+```lua
+local view = camera:GetViewMatrix()
+```
+
+## `camera:SetCameraPosition` → boolean
+
+Writes a camera position and returns the read-back verification result.
+
+```lua
+local ok = camera:SetCameraPosition(Vector3.new(0, 10, 0))
+print("camera position:", ok)
+```
+
+## `camera:SetCameraType` → boolean
+
+Writes the camera type integer.
+
+```lua
+camera:SetCameraType(0)
+```
+
+## `camera:SetCameraSubject` → boolean
+
+Sets the camera subject. The argument must be an Instance userdata.
+
+```lua
+local character = Players:GetLocalPlayer():GetCharacter()
+if character then
     camera:SetCameraSubject(character)
-    camera:SetFOV(70)
 end
 ```
 
-Available methods:
+## `camera:WriteCameraRotations` → boolean
 
-- `SetCameraPosition(vector)`
-- `SetCameraType(number)`
-- `SetCameraSubject(instance)`
-- `WriteCameraRotations(matrix)`
-- `SetFOV(number)`
-- `SetFieldOfView(number)` — alias for `SetFOV`
-
-`WriteCameraRotations` expects a table containing nine numbers in row-major
-rotation order. `SetCameraSubject` expects an `Instance` userdata.
-
-## World-to-screen projection
-
-Projection is exposed by the drawing library:
+Writes a nine-number rotation matrix.
 
 ```lua
-local x, y, visible = draw.WorldToScreen(Vector3.new(0, 5, 0))
+local rotation = {
+    1, 0, 0,
+    0, 1, 0,
+    0, 0, 1
+}
+camera:WriteCameraRotations(rotation)
+```
+
+## `camera:SetFOV` / `SetFieldOfView` → boolean
+
+Sets the field of view. `SetFieldOfView` is an alias.
+
+```lua
+camera:SetFOV(70)
+camera:SetFieldOfView(70)
+```
+
+## Projection example
+
+```lua
+local point = Vector3.new(0, 5, 0)
+local x, y, visible = draw.WorldToScreen(point)
 if visible then
-    draw.Text(x, y, "world point", { R = 255, G = 255, B = 255, A = 255 }, 13)
+    draw.OutlinedText(x, y, "point", { R = 255, G = 255, B = 255, A = 255 }, 13)
 end
 ```
-
-It also accepts three numbers:
-
-```lua
-local x, y, visible = draw.WorldToScreen(0, 5, 0)
-```
-
-When the visual engine is unavailable, the function returns `-1, -1, false`.

@@ -1,33 +1,33 @@
 ---
-title: Writing values
-description: Typed setters, writable properties, and read-back verification.
+title: Writing values (`Set*`)
+description: Typed setters, compact property writes, and read-back verification.
 ---
 
-# Writing values
+# Writing values (`Set*`)
 
-The bridge exposes explicit typed setters on `Instance`. A setter normally
-returns `true` after the requested value is written and verified. Unsupported
-or invalid writes raise a Lua error.
+Writable methods are exposed on `Instance` userdata. A typed setter returns a
+boolean when it can verify the requested value. Invalid or unsupported writes
+raise a Lua error.
 
-## Geometry and physics
+## Geometry setters
 
 ```lua
 part:SetPosition(Vector3.new(0, 10, 0))
 part:SetPartPosition(Vector3.new(0, 10, 0)) -- alias
 part:SetSize(Vector3.new(4, 2, 4))
+part:SetPartSize(Vector3.new(4, 2, 4)) -- alias
 part:SetVelocity(Vector3.new(0, 0, 0))
+part:SetPartVelocity(Vector3.new(0, 0, 0)) -- alias
 part:SetRotation(rotationTable)
 part:SetCFrame(Vector3.new(0, 10, 0))
 part:SetCanCollide(false)
+part:SetPartCanCollide(false) -- alias
 part:SetAnchored(true)
 part:SetColor3(0xff00ffff)
 part:SetMaterial(0)
 ```
 
-Geometry aliases include `SetPartSize`, `SetPartVelocity`, and
-`SetPartCanCollide`.
-
-## Humanoid and player state
+## Humanoid setters
 
 ```lua
 humanoid:SetHealth(100)
@@ -40,84 +40,93 @@ humanoid:SetAutoRotate(true)
 humanoid:SetPlatformStand(false)
 humanoid:SetSit(false)
 humanoid:SetUseJumpPower(true)
-player:SetDisplayName("Display name")
-player:SetTeam("Blue")
 ```
 
-## Camera and engine
+## Camera and engine setters
 
 ```lua
-camera:SetFOV(70)
-camera:SetFieldOfView(70)
 camera:SetCameraPosition(Vector3.new(0, 10, 0))
 camera:SetCameraType(0)
 camera:SetCameraSubject(character)
+camera:WriteCameraRotations(rotationTable)
+camera:SetFOV(70)
+camera:SetFieldOfView(70) -- alias
+
 workspace:SetTickRate(60)
 workspace:SetGravity(196.2)
 ```
 
-## Explorer and identity
+## Identity and attributes
 
 ```lua
 object:SetName("Renamed")
 object:SetParent(workspace)
+object:SetDisplayName("Display")
 object:SetAttribute("Score", 10)
 object:SetAttributeFloat("Weight", 1.5)
 ```
 
-## GUI and text
+## GUI setters
 
 ```lua
 label:SetText("Hello")
-label:SetTextColor3(0xffffffff)
+label:SetImage("asset-id")
 label:SetVisible(true)
 label:SetBackgroundTransparency(1)
+label:SetTextColor3(0xffffffff)
 label:SetZIndex(10)
 label:SetGuiRotation(0)
 label:SetRichText(false)
+label:SetScreenGuiEnabled(true)
 label:SetLayoutOrder(1)
 ```
 
-Other GUI setters include `SetImage`, `SetScreenGuiEnabled`, and
-`SetTooltip`.
+## Asset and media setters
 
-## Assets and media
+| Methods |
+| --- |
+| `SetMeshId`, `SetTexture`, `SetToolTextureId`, `SetMouseIcon` |
+| `SetTemplate`, `SetAnimationId` |
+| `SetColorMap`, `SetNormalMap`, `SetRoughnessMap`, `SetMetalnessMap` |
+| `SetEmissiveMaskContent` |
+| `SetSkyboxBk`, `SetSkyboxDn`, `SetSkyboxFt`, `SetSkyboxLf`, `SetSkyboxRt`, `SetSkyboxUp` |
+| `SetMoonTextureId`, `SetSunTextureId` |
+| `SetSoundId`, `SetVolume`, `SetPlaybackSpeed`, `SetLooped` |
+| `SetTransparency`, `SetReflectance` |
 
-The bridge includes setters for common asset-backed objects:
+## Interaction setters
 
-- `SetMeshId`, `SetTexture`
-- `SetToolTextureId`, `SetMouseIcon`
-- `SetTemplate`, `SetAnimationId`
-- `SetColorMap`, `SetNormalMap`, `SetRoughnessMap`, `SetMetalnessMap`
-- `SetEmissiveMaskContent`
-- `SetSkyboxBk`, `SetSkyboxDn`, `SetSkyboxFt`, `SetSkyboxLf`, `SetSkyboxRt`,
-  `SetSkyboxUp`
-- `SetMoonTextureId`, `SetSunTextureId`
-- `SetSoundId`, `SetVolume`, `SetPlaybackSpeed`, `SetLooped`
+| Methods |
+| --- |
+| `SetEnabled`, `SetPromptEnabled`, `SetActionText`, `SetObjectText` |
+| `SetHoldDuration`, `SetMaxActivationDistance`, `SetRequiresLineOfSight` |
+| `SetToolEnabled`, `SetCanBeDropped`, `SetManualActivationOnly`, `SetTooltip` |
+| `SetMaxSpeed`, `SetSteerFloat`, `SetThrottleFloat`, `SetTorque`, `SetTurnSpeed` |
+| `SetCanQuery`, `SetCanTouch`, `SetCastShadow`, `SetLocked`, `SetMassless` |
+| `SetTeam` |
 
-## Interaction and constraints
+## `object:Set` / `object:Write` → boolean
 
-Available interaction setters include:
+Writes a supported property through the compact dispatcher. `Write` is an alias
+for `Set`.
 
-- `SetEnabled`, `SetPromptEnabled`, `SetActionText`, `SetObjectText`
-- `SetHoldDuration`, `SetMaxActivationDistance`, `SetRequiresLineOfSight`
-- `SetToolEnabled`, `SetCanBeDropped`, `SetManualActivationOnly`
-- `SetMaxSpeed`, `SetSteerFloat`, `SetThrottleFloat`, `SetTorque`,
-  `SetTurnSpeed`
-- `SetCanQuery`, `SetCanTouch`, `SetCastShadow`, `SetLocked`, `SetMassless`
-
-## Compact `Set` and `Write`
-
-These are aliases for the same property dispatcher:
+### Signature
 
 ```lua
-part:Set("Anchored", true)
-part:Write("CanCollide", false)
-local current = part:Read("Anchored")
+function object:Set(property: string, value: any) -> boolean
+function object:Write(property: string, value: any) -> boolean
 ```
 
-Use explicit typed setters when possible. The compact form is useful for a
-generic inspector, but an unsupported property returns a clear Lua error.
+### Example
+
+```lua
+local ok = part:Set("Anchored", true)
+part:Write("CanCollide", false)
+print("verified:", ok, part:Read("Anchored"))
+```
+
+Prefer explicit typed setters when the property is known. The compact form is
+useful for generic tools and inspectors.
 
 ## Safe write pattern
 

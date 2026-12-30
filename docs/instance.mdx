@@ -1,108 +1,191 @@
 ---
-title: Instance objects
-description: Common properties, hierarchy methods, player helpers, and object inspection.
+title: Instance (`Instance` userdata)
+description: Identity, hierarchy, search, player helpers, and read-only state.
 ---
 
-# Instance objects
+# Instance (`Instance` userdata)
 
-Every object returned by Explorer is an `Instance` userdata. Properties are
-read-only views; use the explicit setters on the [Writing values](/writes) page
-when a write is needed.
+All objects returned by the bridge use the `Instance` userdata. Methods use
+Roblox-style colon syntax. Properties are read-only views; setters are listed
+in [Writing values](/writes).
 
-## Identity and hierarchy
-
-```lua
-print(instance:GetName())
-print(instance:GetClassName())
-print(instance:GetFullName())
-print(instance:GetParent())
-print(instance:GetAddress())
-```
-
-Aliases are available for the common calls: `Name`, `name`, `ClassName`,
-`class_name`, `FullName`, `path`, `parent`, and `address`.
-
-## Search methods
+## Identity methods
 
 ```lua
-local child = instance:FindFirstChild("Name", false)
-local part = instance:FindFirstChildOfClass("Part")
-local gui = instance:FindFirstChildWhichIsA("GuiObject")
-local deep = instance:FindFirstDescendant("Target")
-local deepPart = instance:FindFirstDescendantOfClass("BasePart")
-local ancestor = instance:FindFirstAncestor("Map")
+print(object:GetName())
+print(object:GetClassName())
+print(object:GetFullName())
+print(object:GetParent())
+print(object:GetAddress())
 ```
 
-Available search calls:
+| Method | Return |
+| --- | --- |
+| `GetName()` | String. |
+| `GetClassName()` / `GetClass()` | String. |
+| `GetFullName()` | Full path string. |
+| `GetParent()` | Parent Instance or `nil`. |
+| `GetAddress()` | Numeric memory address. |
 
-- `GetChildren()`
-- `GetDescendants()`
+Aliases: `Name`, `name`, `ClassName`, `class_name`, `FullName`, `path`,
+`parent`, and `address`.
+
+## `GetChildren` → table
+
+Returns direct children as a one-indexed Lua array.
+
+### Example
+
+```lua
+for _, child in ipairs(object:GetChildren()) do
+    print(child:GetName())
+end
+```
+
+Alias: `children()`.
+
+## `GetDescendants` → table
+
+Returns all descendants recursively as a one-indexed Lua array.
+
+### Example
+
+```lua
+for _, descendant in ipairs(workspace:GetDescendants()) do
+    if descendant:IsA("BasePart") then
+        print(descendant:GetFullName())
+    end
+end
+```
+
+Alias: `get_descendants()`.
+
+## Child and descendant search
+
+```lua
+local child = object:FindFirstChild("Target", false)
+local recursive = object:FindFirstChild("Target", true)
+local part = object:FindFirstChildOfClass("Part")
+local gui = object:FindFirstChildWhichIsA("GuiObject")
+local deep = object:FindFirstDescendant("Target")
+local deepPart = object:FindFirstDescendantOfClass("BasePart")
+local deepGui = object:FindFirstDescendantWhichIsA("GuiObject")
+```
+
+Methods:
+
 - `FindFirstChild(name, recursive?)`
 - `FindFirstChildOfClass(className)`
 - `FindFirstChildWhichIsA(className)`
 - `FindFirstDescendant(name)`
 - `FindFirstDescendantOfClass(className)`
 - `FindFirstDescendantWhichIsA(className)`
-- `FindFirstAncestor(name)`
-- `FindFirstAncestorOfClass(className)`
-- `FindFirstAncestorWhichIsA(className)`
 
-## Type and relationship checks
+The methods return `nil` if no object matches.
+
+## Ancestor search
 
 ```lua
-if object:IsA("BasePart") and object:IsValid() then
-    print(object:HasChildren())
-end
-
-if object:IsDescendantOf(workspace) then
-    print("object is in Workspace")
-end
+local model = part:FindFirstAncestor("Character")
+local character = part:FindFirstAncestorOfClass("Model")
+local container = part:FindFirstAncestorWhichIsA("Folder")
 ```
 
-Methods: `IsA`, `IsDescendantOf`, `IsAncestorOf`, `HasChildren`, `IsValid`.
+Methods: `FindFirstAncestor`, `FindFirstAncestorOfClass`, and
+`FindFirstAncestorWhichIsA`.
 
-## Player and model helpers
+## Relationship methods
+
+```lua
+if part:IsA("BasePart") and part:IsValid() then
+    print(part:HasChildren())
+end
+
+print(part:IsDescendantOf(workspace))
+print(workspace:IsAncestorOf(part))
+```
+
+| Method | Return |
+| --- | --- |
+| `IsA(className)` | Boolean. |
+| `IsDescendantOf(ancestor)` | Boolean. |
+| `IsAncestorOf(descendant)` | Boolean. |
+| `HasChildren()` | Boolean. |
+| `IsValid()` | Boolean. |
+| `GetService(name)` | Service Instance or `nil`. |
+
+Aliases: `valid()` and `get_service(name)`.
+
+## Read-only properties
+
+```lua
+local name = object.Name
+local className = object.ClassName
+local parent = object.Parent
+local address = object.Address
+local fullName = object.FullName
+```
+
+The bridge also exposes context properties when supported by the object:
+`Character`, `Humanoid`, `Team`, `DisplayName`, `UserId`, `Position`, `Size`,
+`Velocity`, `Rotation`, `MoveDirection`, `CanCollide`, `Anchored`, `Color3`,
+`RigType`, `Text`, `MeshId`, `SpecialMeshId`, `Dimensions`, `ViewMatrix`,
+`TickRate`, `Health`, `MaxHealth`, `GameId`, and `PlaceId`.
+
+## Geometry and state readers
+
+```lua
+part:GetPosition()
+part:GetSize()
+part:GetVelocity()
+part:GetRotation()
+part:GetPartRotation()
+part:GetMoveDirection()
+part:GetColor3()
+part:GetCanCollide()
+part:GetAnchored()
+part:GetHealth()
+part:GetMaxHealth()
+part:GetRigType()
+```
+
+Other readers include `GetText`, `GetDimensions`, `GetViewMatrix`,
+`GetTickRate`, `GetAttribute`, `GetAttributeFloat`, `GetMeshId`,
+`GetSpecialMeshId`, `GetPrimaryPart`, `FindEquippedWeaponModel`,
+`GetModelInstance`, `GetAdornee`, and `GetCamera`.
+
+## Player helpers
 
 ```lua
 local player = Players:GetLocalPlayer()
 local character = player and player:GetCharacter()
 local humanoid = player and player:GetHumanoid()
-local primary = character and character:GetPrimaryPart()
-local equipped = character and character:FindEquippedWeaponModel()
 
-if humanoid then
-    print(humanoid:GetHealth(), humanoid:GetMaxHealth())
+if player then
+    print(player:GetUserId(), player:GetDisplayName())
 end
 ```
 
-Helpers include `GetLocalPlayer`, `GetCharacter`, `GetHumanoid`, `GetUserId`,
-`GetDisplayName`, `GetHumanoidDisplayName`, `GetModelInstance`,
-`GetPrimaryPart`, and `FindEquippedWeaponModel`.
+The player-specific methods are `GetLocalPlayer`, `GetCharacter`,
+`GetHumanoid`, `GetUserId`, `GetDisplayName`, and
+`GetHumanoidDisplayName`.
 
-## Reading state
+## `Get` / `Read` → any
 
-```lua
-local position = part:GetPosition()
-local size = part:GetSize()
-local velocity = part:GetVelocity()
-local color = part:GetColor3()
-local anchored = part:GetAnchored()
-local canCollide = part:GetCanCollide()
-local health = humanoid:GetHealth()
-local text = label:GetText()
-```
+Reads a property by name through the compact dispatcher.
 
-Other readers include `GetRotation`, `GetMoveDirection`, `GetRigType`,
-`GetDimensions`, `GetViewMatrix`, `GetTickRate`, `GetAttribute`,
-`GetAttributeFloat`, `GetMeshId`, `GetSpecialMeshId`, `GetAdornee`, and
-`GetCamera`.
-
-## Compact property access
+### Signature
 
 ```lua
-local position = part:Read("Position")
-local anchored = part:Get("Anchored")
+function object:Get(property: string) -> any
+function object:Read(property: string) -> any
 ```
 
-`Read(property)` and `Get(property)` are read-only property dispatchers. If a
-property is not supported, they return `nil`.
+### Example
+
+```lua
+local anchored = part:Read("Anchored")
+local position = part:Get("Position")
+```
+
+Unsupported properties return `nil`.

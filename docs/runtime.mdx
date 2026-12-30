@@ -1,24 +1,33 @@
 ---
-title: Thread library
-description: Scheduled Lua callbacks, script lifecycle, and execution rules.
+title: Thread (`thread.*`)
+description: Scheduled callbacks, frame callbacks, logging, and script lifecycle.
 ---
 
-# Thread library
+# Thread (`thread.*`)
 
-## How a script runs
+`thread` is a cooperative callback scheduler. It does not create native worker
+threads: callbacks are pumped on the render thread, where it is safe to use the
+Lua state, Explorer objects, and `draw`.
 
-When you press **Execute**, the editor creates a fresh Lua 5.4 state, opens the
-standard Lua libraries, registers the Melatonin bridge, and runs the current
-file. The previous script state is stopped before the new one starts.
+## `thread.Create` → integer
 
-The global `thread` table is a cooperative scheduler. It does not create native
-worker threads: callbacks are pumped on the render thread, where it is safe to
-access Explorer, Lua state, and the drawing library.
+Registers a recurring callback and returns an integer ID.
 
-## `thread.Create`
+### Signature
 
-Registers a recurring callback and returns an integer ID. The default interval
-is `100` milliseconds. The callback receives no arguments.
+```lua
+function thread.Create(callback: function, interval_ms?: integer) -> integer
+```
+
+### Parameters
+
+- `callback` — function with no required arguments
+- `interval_ms` — optional interval in milliseconds; default `100`
+
+The interval is clamped to `1..3_600_000` milliseconds. A script can have at
+most `64` active callbacks.
+
+### Example
 
 ```lua
 local id = thread.Create(function()
@@ -30,53 +39,76 @@ local slowId = thread.Create(function()
 end, 500)
 ```
 
-Signature:
+## `thread.Stop` → void
+
+Stops the callback with the given ID and releases its Lua function reference.
+An unknown ID is a silent no-op.
+
+### Signature
 
 ```lua
-thread.Create(callback, interval_ms?) -> integer
+function thread.Stop(id: integer)
 ```
 
-There can be at most `64` active callbacks. The interval is clamped to
-`1..3_600_000` milliseconds. Keep callbacks short; a callback runs on the same
-execution path as the script.
-
-## `thread.Stop`
-
-Stops one callback and releases its Lua function reference. An unknown ID is a
-silent no-op.
+### Example
 
 ```lua
+local id = thread.Create(function()
+    print("running")
+end)
+
 thread.Stop(id)
 ```
 
-## `thread.StopAll`
+## `thread.StopAll` → void
 
-Stops every callback belonging to the current script. It is also called
-automatically when the script is replaced, deleted, or errors.
+Stops all callbacks owned by the current script. It is called automatically
+when a script is executed again, deleted, or stopped after an error.
+
+### Signature
+
+```lua
+function thread.StopAll()
+```
+
+### Example
 
 ```lua
 thread.StopAll()
 ```
 
-## `thread.IsRunning`
+## `thread.IsRunning` → boolean
+
+Returns `true` when the ID belongs to an active callback.
+
+### Signature
+
+```lua
+function thread.IsRunning(id: integer) -> boolean
+```
+
+### Example
 
 ```lua
 local id = thread.Create(function() end, 1000)
 print(thread.IsRunning(id)) -- true
+
 thread.Stop(id)
 print(thread.IsRunning(id)) -- false
 ```
 
-Signature:
+## `thread.SetInterval` → void
+
+Changes the interval of an existing callback and resets its next deadline.
+Unknown IDs are ignored.
+
+### Signature
 
 ```lua
-thread.IsRunning(id) -> boolean
+function thread.SetInterval(id: integer, interval_ms: integer)
 ```
 
-## `thread.SetInterval`
-
-Updates an existing callback interval and resets its next deadline. Unknown IDs
-are ignored.
+### Example
 
 ```lua
 local id = thread.Create(function()
@@ -86,45 +118,24 @@ end, 100)
 thread.SetInterval(id, 1000)
 ```
 
-Signature:
+## Naming aliases
+
+Lowercase aliases are registered for scripts that prefer snake-free names:
 
 ```lua
-thread.SetInterval(id, interval_ms)
+thread.create
+thread.stop
+thread.stop_all
+thread.is_running
+thread.set_interval
 ```
 
-Lowercase aliases are available: `thread.create`, `thread.stop`,
-`thread.stop_all`, `thread.is_running`, and `thread.set_interval`.
+## `on_frame` → callback
 
-## A polling task
+Sets the per-frame callback by assigning a global function. `dt` is the current
+frame delta in seconds.
 
-```lua
-local pollId
-
-pollId = thread.Create(function()
-    local root = explorer.root()
-    if root then
-        print("PlaceId:", root:PlaceID())
-    end
-end, 1000)
-
--- Stop it later from another callback or a button.
--- thread.Stop(pollId)
-
-function on_frame()
-    draw.Clear()
-end
-```
-
-## Frame callback and coroutines
-
-For per-frame work use `on_frame(dt)`. The standard Lua `coroutine` library is
-also available for cooperative Lua functions, but it does not create a native
-thread and should not be used to call the bridge concurrently.
-
-## `on_frame(dt)`
-
-`on_frame` is an optional global function called once per rendered frame.
-`dt` is the frame delta in seconds.
+### Example
 
 ```lua
 local elapsed = 0
@@ -137,63 +148,76 @@ function on_frame(dt)
 end
 ```
 
-Keep `on_frame` short. Read the values you need, update local state, then draw
-the current frame. Do not create a new window or control ID every frame.
+Keep this function short. For slower work, use `thread.Create` with a sensible
+interval instead of scanning everything every frame.
 
-## Coroutines
+## Standard `coroutine` library
 
-Because Lua 5.4 standard libraries are opened, the regular `coroutine` API is
-available for cooperative tasks:
+The standard Lua 5.4 libraries are opened for every script. `coroutine` is a
+cooperative Lua feature, not a native thread and not a way to call the bridge
+concurrently.
 
 ```lua
 local task = coroutine.create(function()
-    print("task started")
-    coroutine.yield("waiting")
-    print("task resumed")
+    print("started")
+    coroutine.yield()
+    print("resumed")
 end)
 
 function on_frame()
     if coroutine.status(task) ~= "dead" then
-        local ok, value = coroutine.resume(task)
-        if not ok then error(value) end
+        local ok, err = coroutine.resume(task)
+        if not ok then error(err) end
     end
 end
 ```
 
-This does not create a native worker thread. A coroutine runs only when the
-script resumes it, on the script execution path.
+## Logging globals
 
-## Logging
+### `print` → void
+
+Writes an informational entry to the Console.
 
 ```lua
-print("informational message")
-melatonin.log("loaded", melatonin.script_name())
-melatonin.warn("optional object is missing")
+print("loaded", 123)
+```
+
+### `melatonin.log` → void
+
+Writes an informational Console entry.
+
+```lua
+melatonin.log("script started", melatonin.script_name())
+```
+
+### `melatonin.warn` → void
+
+Writes a warning Console entry.
+
+```lua
+melatonin.warn("optional object was not found")
+```
+
+### `melatonin.error` → void
+
+Writes an error Console entry.
+
+```lua
 melatonin.error("operation failed")
 ```
 
-The messages appear in the **Console** panel. Available values:
+### Runtime values
 
-| API | Result |
+| Value | Result |
 | --- | --- |
-| `melatonin.version` | Bridge version string. |
+| `melatonin.version` | Lua bridge version string. |
 | `melatonin.script_name()` | Current `.lua` file name. |
-| `melatonin.log(...)` | Informational console entry. |
-| `melatonin.warn(...)` | Warning console entry. |
-| `melatonin.error(...)` | Error console entry. |
-| `print(...)` | Informational console entry. |
 
-## Errors and limits
+## Runtime limits
 
-An invalid lookup normally returns `nil`, so check optional objects before using
-them. A Lua error is reported in Console with the script name and line number.
-The runtime also stops a runaway script after its instruction budget is
-exceeded.
-
-```lua
-local character = Players.LocalPlayer and Players.LocalPlayer.Character
-local root = character and character:FindFirstChild("HumanoidRootPart")
-if root then
-    print(root.Name, root.Position)
-end
-```
+- A Lua error is written to Console with its message and stops the current
+  execution path.
+- A runaway script is stopped after the instruction budget is exceeded.
+- Thread callbacks are cleared when the Lua state is closed.
+- Blocking the render thread with a long native sleep is not supported; use a
+  larger `thread.SetInterval` value instead.

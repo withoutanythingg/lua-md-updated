@@ -1,91 +1,145 @@
 ---
-title: World & Explorer
-description: Workspace roots, path lookup, hierarchy traversal, and world geometry.
+title: World (`explorer.*`)
+description: Root access, path lookup, Workspace traversal, and world objects.
 ---
 
-# World & Explorer
+# World (`explorer.*`)
 
-## Root helpers
+`explorer` provides stable entry points into the live DataModel. It returns the
+same `Instance` userdata used by `game`, `workspace`, and `Players`.
+
+## `explorer.root` → Instance
+
+Returns the DataModel root.
+
+### Signature
+
+```lua
+function explorer.root() -> Instance
+```
+
+### Aliases
+
+```lua
+explorer.get_root()
+explorer.Root()
+```
+
+### Example
 
 ```lua
 local root = explorer.root()
-local workspace = explorer.workspace()
-local players = explorer.players()
-
-local spawn = explorer.find("Workspace.Map.Spawn")
-local sameSpawn = explorer.find("Workspace/Map/Spawn")
+print(root:GetName(), root:PlaceID())
 ```
 
-The path resolver accepts `.` and `/` separators. The first path segment may be
-`game`, `DataModel`, `Workspace`, or `Players`.
+## `explorer.workspace` → Instance
 
-Equivalent aliases:
+Returns the Workspace root.
+
+### Signature
 
 ```lua
-explorer.root()
-explorer.get_root()
-explorer.Root()
+function explorer.workspace() -> Instance
+```
 
-explorer.workspace()
+### Aliases
+
+```lua
 explorer.get_workspace()
 explorer.Workspace()
+```
 
-explorer.players()
+### Example
+
+```lua
+local ws = explorer.workspace()
+for _, child in ipairs(ws:GetChildren()) do
+    print(child:GetName(), child:GetClassName())
+end
+```
+
+## `explorer.players` → Instance
+
+Returns the Players service root.
+
+### Signature
+
+```lua
+function explorer.players() -> Instance
+```
+
+### Aliases
+
+```lua
 explorer.get_players()
 explorer.Players()
+```
 
-explorer.find(path)
+## `explorer.find` → Instance?
+
+Resolves a path from the DataModel. Both `.` and `/` separators are accepted.
+
+### Signature
+
+```lua
+function explorer.find(path: string) -> Instance?
+```
+
+### Parameters
+
+- `path` — path such as `Workspace.Map.Spawn` or `Workspace/Map/Spawn`
+
+The first segment may be `game`, `DataModel`, `Workspace`, or `Players`.
+
+### Aliases
+
+```lua
 explorer.Find(path)
 ```
 
-## Traversing the world
+### Example
 
 ```lua
-local map = workspace and workspace:FindFirstChild("Map")
+local spawn = explorer.find("Workspace.Map.Spawn")
+if spawn and spawn:IsValid() then
+    print(spawn:GetFullName(), spawn:GetPosition())
+end
+```
+
+## Traversing Workspace
+
+```lua
+local ws = explorer.workspace()
+local map = ws:FindFirstChild("Map")
+
 if map then
     for _, child in ipairs(map:GetChildren()) do
         print(child:GetName(), child:GetClassName())
     end
 
-    for _, descendant in ipairs(map:GetDescendants()) do
-        if descendant:IsA("BasePart") then
-            print(descendant:GetFullName(), descendant:GetPosition())
+    for _, object in ipairs(map:GetDescendants()) do
+        if object:IsA("BasePart") then
+            print(object:GetFullName(), object:GetPosition())
         end
     end
 end
 ```
 
-`GetChildren()` and `GetDescendants()` return Lua arrays indexed from `1`.
+`GetChildren()` and `GetDescendants()` return one-indexed Lua arrays.
 
-## Geometry helpers
+## World object readers
 
 ```lua
 local part = explorer.find("Workspace.Map.Spawn")
 if part then
-    local position = part:GetPosition()
-    local size = part:GetSize()
-    local velocity = part:GetVelocity()
-    local rotation = part:GetRotation()
-
-    print(position, size, velocity, rotation)
+    print(part:GetPosition())
+    print(part:GetSize())
+    print(part:GetVelocity())
+    print(part:GetRotation())
+    print(part:GetCanCollide())
+    print(part:GetAnchored())
 end
 ```
 
-Useful world methods include `GetPosition`, `GetSize`, `GetVelocity`,
-`GetRotation`, `GetMoveDirection`, `GetColor3`, `GetCanCollide`, and
-`GetAnchored`.
-
-## Finding objects safely
-
-```lua
-local workspace = explorer.workspace()
-local map = workspace and workspace:FindFirstChild("Map")
-local target = map and map:FindFirstDescendant("Target")
-
-if target and target:IsValid() then
-    print(target:GetFullName())
-end
-```
-
-Use the `Find...` methods for optional objects. Do not chain a method directly
-after a lookup that can return `nil`.
+For hierarchy searches see [Instance](/instance). For writes see
+[Writing values](/writes).

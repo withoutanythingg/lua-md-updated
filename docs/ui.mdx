@@ -1,0 +1,137 @@
+---
+title: Windows & controls
+description: Draggable Lua windows, buttons, toggles, sliders, and stable control IDs.
+---
+
+# Windows & controls
+
+The `draw` library includes a small immediate-mode UI layer. Windows and
+controls are rebuilt from the script every frame, while their interaction state
+is retained by a stable string ID.
+
+## BeginWindow / EndWindow
+
+```lua
+local open, x, y, width, height = draw.BeginWindow(
+    "settings", 40, 40, 360, 240, "Settings")
+
+if open then
+    draw.Text(x + 16, y + 48, "Content follows the current window position", teal, 13)
+end
+
+draw.EndWindow()
+```
+
+Signature:
+
+```lua
+draw.BeginWindow(id, x?, y?, width?, height?, title?)
+```
+
+It returns five values: `open`, current `x`, current `y`, current `width`, and
+current content `height`. The header can be dragged. The built-in header also
+has close and collapse controls.
+
+The first call sets the initial position and size. Later calls use the stored
+window state, so use the returned `x` and `y` for all child controls.
+
+## Button
+
+```lua
+local clicked = draw.Button("run_button", "Run", x + 16, y + 80, 100, 28)
+if clicked then
+    print("button clicked")
+end
+```
+
+Signature:
+
+```lua
+draw.Button(id, label, x, y, width, height) -> boolean
+```
+
+## HitBox
+
+Use `HitBox` when you want to draw a custom control yourself:
+
+```lua
+local pressed, hovered = draw.HitBox("custom", x + 16, y + 120, 160, 28)
+if hovered then
+    draw.RectFilled(x + 16, y + 120, 160, 28, teal, 6)
+end
+if pressed then
+    print("custom control pressed")
+end
+```
+
+Signature:
+
+```lua
+draw.HitBox(id, x, y, width, height) -> pressed, hovered
+```
+
+## Toggle
+
+```lua
+enabled = draw.Toggle("enabled", "Enabled", x + 16, y + 160, 300, 24, enabled)
+```
+
+Signature:
+
+```lua
+draw.Toggle(id, label, x, y, width, height, default) -> boolean
+```
+
+The value is retained by `id`. The `default` argument is used only when that ID
+is first seen. Keep it as a stable variable rather than generating a new ID.
+
+## Slider
+
+```lua
+amount = draw.Slider("amount", "Amount", x + 16, y + 205, 300, 0, 100, amount)
+```
+
+Signature:
+
+```lua
+draw.Slider(id, label, x, y, width, minimum, maximum, initial) -> number
+```
+
+The slider updates while the mouse is held over its track. Its value is kept by
+`id`, and `initial` is used only on first creation.
+
+## Window state
+
+```lua
+draw.SetWindowOpen("settings", false)
+local isOpen = draw.IsWindowOpen("settings")
+```
+
+Methods:
+
+- `draw.SetWindowOpen(id, open)`
+- `draw.IsWindowOpen(id) -> boolean`
+
+The window state belongs to the current script session and resets when a fresh
+script is executed.
+
+## Full UI example
+
+```lua
+local enabled = false
+local amount = 50
+local teal = { R = 80, G = 210, B = 191, A = 255 }
+
+function on_frame()
+    draw.Clear()
+    local open, x, y = draw.BeginWindow("demo", 80, 80, 380, 260, "Demo")
+    if open then
+        enabled = draw.Toggle("demo.enabled", "Enabled", x + 16, y + 70, 300, 24, enabled)
+        amount = draw.Slider("demo.amount", "Amount", x + 16, y + 120, 300, 0, 100, amount)
+        if draw.Button("demo.log", "Log value", x + 16, y + 180, 110, 30) then
+            print("enabled", enabled, "amount", amount)
+        end
+    end
+    draw.EndWindow()
+end
+```

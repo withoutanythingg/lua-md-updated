@@ -7,6 +7,16 @@
       "group": "Lua scripting",
       "pages": [
         { "title": "Getting started", "href": "/" },
+        { "title": "Thread & runtime", "href": "/runtime" },
+        { "title": "Game", "href": "/game" },
+        { "title": "World & Explorer", "href": "/world" },
+        { "title": "Instance objects", "href": "/instance" },
+        { "title": "Camera", "href": "/camera" },
+        { "title": "Vector3", "href": "/vector3" },
+        { "title": "Drawing library", "href": "/drawing" },
+        { "title": "Windows & controls", "href": "/ui" },
+        { "title": "Input & projection", "href": "/input" },
+        { "title": "Writing values", "href": "/writes" },
         { "title": "API reference", "href": "/lua-api" }
       ]
     }

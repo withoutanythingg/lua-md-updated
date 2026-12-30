@@ -1,0 +1,108 @@
+---
+title: Instance objects
+description: Common properties, hierarchy methods, player helpers, and object inspection.
+---
+
+# Instance objects
+
+Every object returned by Explorer is an `Instance` userdata. Properties are
+read-only views; use the explicit setters on the [Writing values](/writes) page
+when a write is needed.
+
+## Identity and hierarchy
+
+```lua
+print(instance:GetName())
+print(instance:GetClassName())
+print(instance:GetFullName())
+print(instance:GetParent())
+print(instance:GetAddress())
+```
+
+Aliases are available for the common calls: `Name`, `name`, `ClassName`,
+`class_name`, `FullName`, `path`, `parent`, and `address`.
+
+## Search methods
+
+```lua
+local child = instance:FindFirstChild("Name", false)
+local part = instance:FindFirstChildOfClass("Part")
+local gui = instance:FindFirstChildWhichIsA("GuiObject")
+local deep = instance:FindFirstDescendant("Target")
+local deepPart = instance:FindFirstDescendantOfClass("BasePart")
+local ancestor = instance:FindFirstAncestor("Map")
+```
+
+Available search calls:
+
+- `GetChildren()`
+- `GetDescendants()`
+- `FindFirstChild(name, recursive?)`
+- `FindFirstChildOfClass(className)`
+- `FindFirstChildWhichIsA(className)`
+- `FindFirstDescendant(name)`
+- `FindFirstDescendantOfClass(className)`
+- `FindFirstDescendantWhichIsA(className)`
+- `FindFirstAncestor(name)`
+- `FindFirstAncestorOfClass(className)`
+- `FindFirstAncestorWhichIsA(className)`
+
+## Type and relationship checks
+
+```lua
+if object:IsA("BasePart") and object:IsValid() then
+    print(object:HasChildren())
+end
+
+if object:IsDescendantOf(workspace) then
+    print("object is in Workspace")
+end
+```
+
+Methods: `IsA`, `IsDescendantOf`, `IsAncestorOf`, `HasChildren`, `IsValid`.
+
+## Player and model helpers
+
+```lua
+local player = Players:GetLocalPlayer()
+local character = player and player:GetCharacter()
+local humanoid = player and player:GetHumanoid()
+local primary = character and character:GetPrimaryPart()
+local equipped = character and character:FindEquippedWeaponModel()
+
+if humanoid then
+    print(humanoid:GetHealth(), humanoid:GetMaxHealth())
+end
+```
+
+Helpers include `GetLocalPlayer`, `GetCharacter`, `GetHumanoid`, `GetUserId`,
+`GetDisplayName`, `GetHumanoidDisplayName`, `GetModelInstance`,
+`GetPrimaryPart`, and `FindEquippedWeaponModel`.
+
+## Reading state
+
+```lua
+local position = part:GetPosition()
+local size = part:GetSize()
+local velocity = part:GetVelocity()
+local color = part:GetColor3()
+local anchored = part:GetAnchored()
+local canCollide = part:GetCanCollide()
+local health = humanoid:GetHealth()
+local text = label:GetText()
+```
+
+Other readers include `GetRotation`, `GetMoveDirection`, `GetRigType`,
+`GetDimensions`, `GetViewMatrix`, `GetTickRate`, `GetAttribute`,
+`GetAttributeFloat`, `GetMeshId`, `GetSpecialMeshId`, `GetAdornee`, and
+`GetCamera`.
+
+## Compact property access
+
+```lua
+local position = part:Read("Position")
+local anchored = part:Get("Anchored")
+```
+
+`Read(property)` and `Get(property)` are read-only property dispatchers. If a
+property is not supported, they return `nil`.

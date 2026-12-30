@@ -1,0 +1,93 @@
+---
+title: Thread & runtime
+description: Script lifecycle, callbacks, standard Lua libraries, and execution rules.
+---
+
+# Thread & runtime
+
+## How a script runs
+
+When you press **Execute**, the editor creates a fresh Lua 5.4 state, opens the
+standard Lua libraries, registers the Melatonin bridge, and runs the current
+file. The previous script state is stopped before the new one starts.
+
+There is no custom `thread.spawn` or `thread.create` function in the bridge.
+For frame work use `on_frame(dt)`. For cooperative Lua work, use the standard
+Lua `coroutine` library.
+
+## `on_frame(dt)`
+
+`on_frame` is an optional global function called once per rendered frame.
+`dt` is the frame delta in seconds.
+
+```lua
+local elapsed = 0
+
+function on_frame(dt)
+    elapsed = elapsed + dt
+    draw.Clear()
+    draw.Text(24, 24, string.format("time: %.2f", elapsed),
+        { R = 235, G = 240, B = 245, A = 255 }, 14)
+end
+```
+
+Keep `on_frame` short. Read the values you need, update local state, then draw
+the current frame. Do not create a new window or control ID every frame.
+
+## Coroutines
+
+Because Lua 5.4 standard libraries are opened, the regular `coroutine` API is
+available for cooperative tasks:
+
+```lua
+local task = coroutine.create(function()
+    print("task started")
+    coroutine.yield("waiting")
+    print("task resumed")
+end)
+
+function on_frame()
+    if coroutine.status(task) ~= "dead" then
+        local ok, value = coroutine.resume(task)
+        if not ok then error(value) end
+    end
+end
+```
+
+This does not create a native worker thread. A coroutine runs only when the
+script resumes it, on the script execution path.
+
+## Logging
+
+```lua
+print("informational message")
+melatonin.log("loaded", melatonin.script_name())
+melatonin.warn("optional object is missing")
+melatonin.error("operation failed")
+```
+
+The messages appear in the **Console** panel. Available values:
+
+| API | Result |
+| --- | --- |
+| `melatonin.version` | Bridge version string. |
+| `melatonin.script_name()` | Current `.lua` file name. |
+| `melatonin.log(...)` | Informational console entry. |
+| `melatonin.warn(...)` | Warning console entry. |
+| `melatonin.error(...)` | Error console entry. |
+| `print(...)` | Informational console entry. |
+
+## Errors and limits
+
+An invalid lookup normally returns `nil`, so check optional objects before using
+them. A Lua error is reported in Console with the script name and line number.
+The runtime also stops a runaway script after its instruction budget is
+exceeded.
+
+```lua
+local character = Players.LocalPlayer and Players.LocalPlayer.Character
+local root = character and character:FindFirstChild("HumanoidRootPart")
+if root then
+    print(root.Name, root.Position)
+end
+```

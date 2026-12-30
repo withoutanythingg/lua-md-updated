@@ -1,0 +1,77 @@
+---
+title: Input & projection
+description: Keyboard state, mouse coordinates, screen size, and world projection.
+---
+
+# Input & projection
+
+## Keyboard
+
+The input methods use Windows virtual-key codes from `0` to `255`.
+
+```lua
+if draw.IsKeyPressed(45) then -- VK_INSERT
+    draw.SetWindowOpen("menu", not draw.IsWindowOpen("menu"))
+end
+
+if draw.IsKeyDown(0x20) then -- VK_SPACE
+    print("space is held")
+end
+```
+
+Methods:
+
+- `draw.IsKeyPressed(key) -> boolean` — true on the press transition.
+- `draw.IsKeyDown(key) -> boolean` — true while the key is held.
+
+## Mouse and screen
+
+```lua
+local width, height = draw.GetScreenSize()
+local mouseX, mouseY = draw.GetMousePosition()
+
+draw.Text(20, 20, string.format("mouse %.0f %.0f", mouseX, mouseY),
+    { R = 235, G = 240, B = 245, A = 255 }, 14)
+```
+
+Methods:
+
+- `draw.GetScreenSize() -> width, height`
+- `draw.GetMousePosition() -> x, y`
+
+Coordinates are relative to the game window and use the same coordinate system
+as the drawing primitives.
+
+## WorldToScreen
+
+Pass either a `Vector3` or three numeric coordinates:
+
+```lua
+local x, y, visible = draw.WorldToScreen(Vector3.new(0, 5, 0))
+local x2, y2, visible2 = draw.WorldToScreen(0, 5, 0)
+```
+
+The function returns screen `x`, screen `y`, and a boolean. Only draw a point
+when `visible` is true. When the visual engine is unavailable it returns
+`-1, -1, false`.
+
+## Key-controlled window
+
+```lua
+local menu = true
+
+function on_frame()
+    draw.Clear()
+    if draw.IsKeyPressed(45) then
+        menu = not menu
+    end
+
+    if menu then
+        local open, x, y = draw.BeginWindow("menu", 60, 60, 280, 150, "Menu")
+        if open then
+            draw.Text(x + 16, y + 52, "Press Insert to hide", { 1, 1, 1, 1 }, 14)
+        end
+        draw.EndWindow()
+    end
+end
+```

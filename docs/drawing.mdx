@@ -1,0 +1,136 @@
+---
+title: Drawing library
+description: Screen primitives, text, player tracking, and draw command lifecycle.
+---
+
+# Drawing library
+
+The global `draw` table queues screen-space commands for the current Lua
+script. Coordinates are pixels relative to the game window. Call
+`draw.Clear()` once at the beginning of each `on_frame` before drawing the new
+frame.
+
+## Colors
+
+Use a table with `R`, `G`, `B`, and `A` in the range `0..255`:
+
+```lua
+local teal = { R = 80, G = 210, B = 191, A = 255 }
+```
+
+Array-style RGBA values in the range `0..1` are also accepted:
+
+```lua
+local red = { 1.0, 0.2, 0.2, 1.0 }
+```
+
+## Lines and rectangles
+
+```lua
+draw.Line(x1, y1, x2, y2, color, thickness?)
+draw.Rect(x, y, width, height, color, radius?, thickness?)
+draw.RectFilled(x, y, width, height, color, radius?)
+```
+
+Example:
+
+```lua
+draw.Line(20, 20, 220, 20, teal, 2)
+draw.Rect(40, 50, 180, 80, teal, 8, 2)
+draw.RectFilled(50, 60, 160, 60, { R = 28, G = 33, B = 39, A = 230 }, 8)
+```
+
+`Line` thickness must be greater than `0` and no more than `32`.
+
+## Circles and triangles
+
+```lua
+draw.Circle(x, y, radius, color, segments?, thickness?)
+draw.CircleFilled(x, y, radius, color, segments?)
+draw.Triangle(x1, y1, x2, y2, x3, y3, color, thickness?)
+draw.TriangleFilled(x1, y1, x2, y2, x3, y3, color)
+```
+
+Circle segments are clamped to a safe range. More segments produce a smoother
+circle but add more draw work.
+
+## Text
+
+```lua
+draw.Text(x, y, text, color, size?)
+draw.OutlinedText(x, y, text, color, size?, outlineColor?)
+```
+
+```lua
+draw.OutlinedText(40, 30, "Target", { R = 255, G = 255, B = 255, A = 255 }, 14,
+    { R = 0, G = 0, B = 0, A = 220 })
+```
+
+The text size is optional and is clamped to `0..128`.
+
+## Progress and polygons
+
+```lua
+draw.ProgressBar(x, y, width, height, value, color, background?, radius?)
+draw.Poly(points, color, thickness?, closed?)
+```
+
+`value` is normalized from `0` to `1`. A polygon uses an array of points:
+
+```lua
+local points = {
+    { X = 100, Y = 100 },
+    { X = 160, Y = 120 },
+    { X = 130, Y = 180 }
+}
+draw.Poly(points, teal, 2, true)
+```
+
+Points can also be written as `{ 100, 100 }`. `draw.Poly` accepts from `2` to
+`512` points.
+
+## Player tracking
+
+```lua
+draw.TrackLocalPlayer(color?, scale?)
+draw.TrackPlayer(playerInstance, color?, scale?)
+```
+
+The tracker draws a live player marker with a box, label, health bar, and
+distance when the target can be resolved. `scale` defaults to `1.0` and is
+clamped to `0.25..4.0`.
+
+```lua
+function on_frame()
+    draw.Clear()
+    draw.TrackLocalPlayer({ R = 80, G = 210, B = 191, A = 255 }, 1.0)
+end
+```
+
+## Command lifecycle
+
+```lua
+draw.Clear()       -- remove this script's queued commands
+local count = draw.Count()
+```
+
+`draw.Count()` returns the number of queued draw commands. If you call
+`draw.Clear()` after drawing, the current frame will be empty.
+
+## Complete overlay
+
+```lua
+local white = { R = 235, G = 240, B = 245, A = 255 }
+local teal = { R = 80, G = 210, B = 191, A = 255 }
+
+function on_frame(dt)
+    draw.Clear()
+    draw.Text(24, 24, string.format("dt %.3f", dt), teal, 14)
+
+    local x, y, visible = draw.WorldToScreen(Vector3.new(0, 5, 0))
+    if visible then
+        draw.Circle(x, y, 24, white, 32, 2)
+        draw.OutlinedText(x + 30, y - 8, "world point", white, 13)
+    end
+end
+```

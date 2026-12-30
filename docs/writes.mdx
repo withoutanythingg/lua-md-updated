@@ -1,0 +1,132 @@
+---
+title: Writing values
+description: Typed setters, writable properties, and read-back verification.
+---
+
+# Writing values
+
+The bridge exposes explicit typed setters on `Instance`. A setter normally
+returns `true` after the requested value is written and verified. Unsupported
+or invalid writes raise a Lua error.
+
+## Geometry and physics
+
+```lua
+part:SetPosition(Vector3.new(0, 10, 0))
+part:SetPartPosition(Vector3.new(0, 10, 0)) -- alias
+part:SetSize(Vector3.new(4, 2, 4))
+part:SetVelocity(Vector3.new(0, 0, 0))
+part:SetRotation(rotationTable)
+part:SetCFrame(Vector3.new(0, 10, 0))
+part:SetCanCollide(false)
+part:SetAnchored(true)
+part:SetColor3(0xff00ffff)
+part:SetMaterial(0)
+```
+
+Geometry aliases include `SetPartSize`, `SetPartVelocity`, and
+`SetPartCanCollide`.
+
+## Humanoid and player state
+
+```lua
+humanoid:SetHealth(100)
+humanoid:SetMaxHealth(100)
+humanoid:SetWalkSpeed(16)
+humanoid:SetJumpPower(50)
+humanoid:SetJumpHeight(7.2)
+humanoid:SetHipHeight(2)
+humanoid:SetAutoRotate(true)
+humanoid:SetPlatformStand(false)
+humanoid:SetSit(false)
+humanoid:SetUseJumpPower(true)
+player:SetDisplayName("Display name")
+player:SetTeam("Blue")
+```
+
+## Camera and engine
+
+```lua
+camera:SetFOV(70)
+camera:SetFieldOfView(70)
+camera:SetCameraPosition(Vector3.new(0, 10, 0))
+camera:SetCameraType(0)
+camera:SetCameraSubject(character)
+workspace:SetTickRate(60)
+workspace:SetGravity(196.2)
+```
+
+## Explorer and identity
+
+```lua
+object:SetName("Renamed")
+object:SetParent(workspace)
+object:SetAttribute("Score", 10)
+object:SetAttributeFloat("Weight", 1.5)
+```
+
+## GUI and text
+
+```lua
+label:SetText("Hello")
+label:SetTextColor3(0xffffffff)
+label:SetVisible(true)
+label:SetBackgroundTransparency(1)
+label:SetZIndex(10)
+label:SetGuiRotation(0)
+label:SetRichText(false)
+label:SetLayoutOrder(1)
+```
+
+Other GUI setters include `SetImage`, `SetScreenGuiEnabled`, and
+`SetTooltip`.
+
+## Assets and media
+
+The bridge includes setters for common asset-backed objects:
+
+- `SetMeshId`, `SetTexture`
+- `SetToolTextureId`, `SetMouseIcon`
+- `SetTemplate`, `SetAnimationId`
+- `SetColorMap`, `SetNormalMap`, `SetRoughnessMap`, `SetMetalnessMap`
+- `SetEmissiveMaskContent`
+- `SetSkyboxBk`, `SetSkyboxDn`, `SetSkyboxFt`, `SetSkyboxLf`, `SetSkyboxRt`,
+  `SetSkyboxUp`
+- `SetMoonTextureId`, `SetSunTextureId`
+- `SetSoundId`, `SetVolume`, `SetPlaybackSpeed`, `SetLooped`
+
+## Interaction and constraints
+
+Available interaction setters include:
+
+- `SetEnabled`, `SetPromptEnabled`, `SetActionText`, `SetObjectText`
+- `SetHoldDuration`, `SetMaxActivationDistance`, `SetRequiresLineOfSight`
+- `SetToolEnabled`, `SetCanBeDropped`, `SetManualActivationOnly`
+- `SetMaxSpeed`, `SetSteerFloat`, `SetThrottleFloat`, `SetTorque`,
+  `SetTurnSpeed`
+- `SetCanQuery`, `SetCanTouch`, `SetCastShadow`, `SetLocked`, `SetMassless`
+
+## Compact `Set` and `Write`
+
+These are aliases for the same property dispatcher:
+
+```lua
+part:Set("Anchored", true)
+part:Write("CanCollide", false)
+local current = part:Read("Anchored")
+```
+
+Use explicit typed setters when possible. The compact form is useful for a
+generic inspector, but an unsupported property returns a clear Lua error.
+
+## Safe write pattern
+
+```lua
+local part = explorer.find("Workspace.Map.Part")
+if part and part:IsValid() then
+    local requested = Vector3.new(0, 10, 0)
+    local ok = part:SetPosition(requested)
+    local actual = part:GetPosition()
+    print("write verified:", ok, actual)
+end
+```

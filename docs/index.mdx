@@ -9,7 +9,20 @@ Scripts run in the built-in Lua 5.4 editor. A script is loaded once when you
 press **Execute**. If it defines `on_frame(dt)`, that function is called every
 render frame until the script is stopped or replaced.
 
-The full API is documented in [API reference](/lua-api).
+The documentation is split by library so you can find a function without
+searching through one large page:
+
+- [Thread & runtime](/runtime) — script lifecycle, `on_frame`, `coroutine`, and logging.
+- [Game](/game) — `game`, `Players`, IDs, and services.
+- [World & Explorer](/world) — roots, paths, descendants, and world objects.
+- [Instance objects](/instance) — properties and hierarchy methods.
+- [Camera](/camera) — camera state and projection helpers.
+- [Vector3](/vector3) — vectors, operators, and geometry helpers.
+- [Drawing library](/drawing) — all screen primitives and player tracking.
+- [Windows & controls](/ui) — draggable Lua windows, buttons, toggles, and sliders.
+- [Input & projection](/input) — keyboard, mouse, screen size, and world-to-screen.
+- [Writing values](/writes) — typed setters, compact `Set`/`Write`, and read-back.
+- [API reference](/lua-api) — the complete method index at the end.
 
 ## Minimal script
 
@@ -43,5 +56,25 @@ function on_frame(dt)
 
     -- Read state, update local variables, then draw the current frame.
     -- Keep widget IDs stable between frames.
+end
+```
+
+## First useful example
+
+```lua
+local teal = { R = 80, G = 210, B = 191, A = 255 }
+local windowId = "status_window"
+
+function on_frame(dt)
+    draw.Clear()
+
+    local open, x, y = draw.BeginWindow(windowId, 40, 40, 360, 150, "Game status")
+    if open then
+        local root = explorer.root()
+        local placeId = root and root:PlaceID() or 0
+        draw.Text(x + 16, y + 48, "PlaceId: " .. tostring(placeId), teal, 14)
+        draw.Text(x + 16, y + 72, "Frame: " .. string.format("%.3f s", dt), teal, 14)
+    end
+    draw.EndWindow()
 end
 ```

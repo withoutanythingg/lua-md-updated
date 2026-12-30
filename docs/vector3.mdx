@@ -1,0 +1,71 @@
+---
+title: Vector3
+description: Vector construction, components, operators, and geometry methods.
+---
+
+# Vector3
+
+## Construction
+
+Both constructors are supported:
+
+```lua
+local a = Vector3.new(1, 2, 3)
+local b = Vector3.New(4, 5, 6)
+local zero = Vector3.new()
+```
+
+Missing components default to `0`. Components can be read with upper- or
+lowercase names:
+
+```lua
+print(a.X, a.Y, a.Z)
+print(a.x, a.y, a.z)
+```
+
+## Operators
+
+```lua
+local sum = a + b
+local delta = b - a
+local scaled = a * 2
+local divided = b / 2
+local negative = -a
+local same = (a == b)
+```
+
+Vector-by-vector multiplication is not a supported geometry operation; use a
+scalar or call `Dot`/`Cross` explicitly.
+
+## Properties and methods
+
+```lua
+local length = a.Magnitude
+local direction = a.Unit
+local dot = a:Dot(b)
+local cross = a:Cross(b)
+local middle = a:Lerp(b, 0.5)
+```
+
+| API | Description |
+| --- | --- |
+| `X`, `Y`, `Z` | Vector components. |
+| `Magnitude` | Length of the vector. |
+| `Unit` | Normalized vector. |
+| `Dot(other)` | Dot product. |
+| `Cross(other)` | Cross product. |
+| `Lerp(other, alpha)` | Linear interpolation. |
+
+## Drawing a direction
+
+```lua
+local origin = Vector3.new(0, 5, 0)
+local direction = Vector3.new(10, 0, 0)
+local endPoint = origin + direction.Unit * 20
+
+local x1, y1, visible1 = draw.WorldToScreen(origin)
+local x2, y2, visible2 = draw.WorldToScreen(endPoint)
+if visible1 and visible2 then
+    draw.Line(x1, y1, x2, y2, { R = 80, G = 210, B = 191, A = 255 }, 2)
+end
+```

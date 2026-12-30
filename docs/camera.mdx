@@ -1,0 +1,66 @@
+---
+title: Camera
+description: Camera access, camera writes, field of view, and projection.
+---
+
+# Camera
+
+## Get the active camera
+
+```lua
+local workspace = explorer.workspace()
+local camera = workspace and workspace:GetCamera()
+
+if camera then
+    print(camera:GetCameraPosition())
+    print(camera:GetCameraRotation())
+    print(camera:GetDimensions())
+    print(camera:GetViewMatrix())
+end
+```
+
+The camera is represented by the same `Instance` userdata as other Explorer
+objects. Its camera-specific readers are `GetCameraPosition`,
+`GetCameraRotation`, `GetDimensions`, and `GetViewMatrix`.
+
+## Camera writes
+
+```lua
+if camera then
+    camera:SetCameraPosition(Vector3.new(0, 10, 0))
+    camera:SetCameraType(0)
+    camera:SetCameraSubject(character)
+    camera:SetFOV(70)
+end
+```
+
+Available methods:
+
+- `SetCameraPosition(vector)`
+- `SetCameraType(number)`
+- `SetCameraSubject(instance)`
+- `WriteCameraRotations(matrix)`
+- `SetFOV(number)`
+- `SetFieldOfView(number)` — alias for `SetFOV`
+
+`WriteCameraRotations` expects a table containing nine numbers in row-major
+rotation order. `SetCameraSubject` expects an `Instance` userdata.
+
+## World-to-screen projection
+
+Projection is exposed by the drawing library:
+
+```lua
+local x, y, visible = draw.WorldToScreen(Vector3.new(0, 5, 0))
+if visible then
+    draw.Text(x, y, "world point", { R = 255, G = 255, B = 255, A = 255 }, 13)
+end
+```
+
+It also accepts three numbers:
+
+```lua
+local x, y, visible = draw.WorldToScreen(0, 5, 0)
+```
+
+When the visual engine is unavailable, the function returns `-1, -1, false`.

@@ -3,10 +3,20 @@ title: Input (`draw.*`)
 description: Keyboard state, mouse coordinates, screen size, and projection.
 ---
 
-# Input (`draw.*`)
+# Input (`input.*`)
 
-Input helpers are part of the `draw` library because they use the same screen
-coordinate system as the drawing and control functions.
+Input helpers are available both as `input.*` and as aliases under `draw.*`.
+They use the same screen coordinate system as the drawing and control
+functions.
+
+```lua
+input.IsKeyPressed(45)
+input.IsKeyDown(0x20)
+input.GetScreenSize()
+input.GetScreenCenter()
+input.GetMousePosition()
+input.WorldToScreen(Vector3.new(0, 5, 0))
+```
 
 ## `draw.IsKeyPressed` → boolean
 
@@ -55,6 +65,19 @@ local width, height = draw.GetScreenSize()
 print(width, height)
 ```
 
+The same method is available as `input.GetScreenSize()`.
+
+## `input.GetScreenCenter` → number, number
+
+Returns the center of the current game window.
+
+```lua
+local centerX, centerY = input.GetScreenCenter()
+draw.Circle(centerX, centerY, 20, { R = 255, G = 255, B = 255, A = 255 }, 24, 2)
+```
+
+`draw.GetScreenCenter()` is an alias.
+
 ## `draw.GetMousePosition` → number, number
 
 Returns the current mouse position in the same coordinate system as draw calls.
@@ -63,6 +86,8 @@ Returns the current mouse position in the same coordinate system as draw calls.
 local mouseX, mouseY = draw.GetMousePosition()
 draw.CircleFilled(mouseX, mouseY, 4, { R = 255, G = 255, B = 255, A = 255 }, 16)
 ```
+
+The same method is available as `input.GetMousePosition()`.
 
 ## `draw.WorldToScreen` → number, number, boolean
 
@@ -86,6 +111,8 @@ end
 ```
 
 When the visual engine is unavailable, the function returns `-1, -1, false`.
+
+The same projection method is available as `input.WorldToScreen(...)`.
 
 ## Key-controlled window
 

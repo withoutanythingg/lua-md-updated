@@ -170,6 +170,73 @@ The player-specific methods are `GetLocalPlayer`, `GetCharacter`,
 `GetHumanoid`, `GetUserId`, `GetDisplayName`, and
 `GetHumanoidDisplayName`.
 
+## `GetRootPart` → Instance?
+
+Returns the first available root part using this order:
+`HumanoidRootPart`, `UpperTorso`, `Torso`, `LowerTorso`.
+
+```lua
+local root = player:GetRootPart()
+if root then
+    print(root:GetPosition())
+end
+```
+
+The method can be called on a Player or a character Model.
+
+## `GetBodyPart` → Instance?
+
+Finds a named part inside a Player character or Model.
+
+```lua
+local head = player:GetBodyPart("Head")
+local torso = character:GetBodyPart("UpperTorso")
+```
+
+## `IsLocalPlayer` → boolean
+
+Checks whether the object is the current local Player.
+
+```lua
+if player:IsLocalPlayer() then
+    print("local player")
+end
+```
+
+## `IsAlive` → boolean
+
+Checks the Humanoid health of a Player, Model, or Humanoid object.
+
+```lua
+if player:IsAlive() then
+    print("alive")
+end
+```
+
+## `GetHealthPercent` → number?
+
+Returns normalized health from `0..1`.
+
+```lua
+local ratio = player:GetHealthPercent()
+if ratio then print(math.floor(ratio * 100) .. "%") end
+```
+
+## `GetDistanceTo` → number?
+
+Returns Euclidean distance from a Player/Model/Part/Camera to another Instance
+or a Vector3.
+
+```lua
+local localRoot = Players:GetLocalPlayer():GetRootPart()
+local targetRoot = player:GetRootPart()
+if localRoot and targetRoot then
+    print(localRoot:GetDistanceTo(targetRoot))
+end
+
+local distanceToPoint = targetRoot and targetRoot:GetDistanceTo(Vector3.new(0, 0, 0))
+```
+
 ## `Get` / `Read` → any
 
 Reads a property by name through the compact dispatcher.

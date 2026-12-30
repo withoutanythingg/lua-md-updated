@@ -25,7 +25,7 @@
       "pages": [
         { "title": "Draw (draw.*)", "href": "/drawing" },
         { "title": "Windows & controls", "href": "/ui" },
-        { "title": "Input", "href": "/input" }
+        { "title": "Input (`input.*`)", "href": "/input" }
       ]
     },
     {

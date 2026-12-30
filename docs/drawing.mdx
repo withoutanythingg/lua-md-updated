@@ -234,6 +234,35 @@ Returns the number of queued draw commands.
 print("queued:", draw.Count())
 ```
 
+## `draw.GetTextSize` → number, number
+
+Measures text using the current editor font. The optional size scales the
+measured result.
+
+### Signature
+
+```lua
+function draw.GetTextSize(text: string, size?: number) -> width, height
+```
+
+### Example
+
+```lua
+local width, height = draw.GetTextSize("Target", 14)
+draw.Rect(100, 100, width + 12, height + 8, teal, 4, 1)
+```
+
+## `draw.GetScreenCenter` → number, number
+
+Returns the center of the screen.
+
+```lua
+local centerX, centerY = draw.GetScreenCenter()
+draw.Circle(centerX, centerY, 20, teal, 24, 2)
+```
+
+The same helpers are available through the global `input` library.
+
 ## Complete overlay
 
 ```lua

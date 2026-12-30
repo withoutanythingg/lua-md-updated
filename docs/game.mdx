@@ -86,6 +86,85 @@ end
 
 Unknown services return `nil`; check the result before using it.
 
+## `game:GetGameId` / `game:GetPlaceId` → integer
+
+Readable aliases for `GameID()` and `PlaceID()`.
+
+```lua
+print(game:GetGameId())
+print(game:GetPlaceId())
+```
+
+## `game:GetWorkspace` → Instance
+
+Returns the cached Workspace root.
+
+```lua
+local ws = game:GetWorkspace()
+```
+
+## `game:GetPlayers` → Instance
+
+Returns the Players service. Use `Players:GetPlayerList()` when an array of
+current Player instances is needed.
+
+```lua
+local playersService = game:GetPlayers()
+```
+
+## `game:GetTerrain` → Instance?
+
+Returns the cached Workspace Terrain object when it is available.
+
+```lua
+local terrain = game:GetTerrain()
+if terrain then print(terrain:GetFullName()) end
+```
+
+## `game:GetTeams` → Instance?
+
+Finds the Teams service through the DataModel.
+
+```lua
+local teams = game:GetTeams()
+```
+
+## `Players:GetPlayerList` → table
+
+Returns current Player instances as a one-indexed Lua array.
+
+```lua
+for _, player in ipairs(Players:GetPlayerList()) do
+    print(player:GetName(), player:GetUserId())
+end
+```
+
+`GetPlayersTable()` is an alias.
+
+## `Players:GetPlayerCount` → integer
+
+Returns the number of current Player children.
+
+```lua
+print("players:", Players:GetPlayerCount())
+```
+
+## `Players:GetPlayerByName` → Instance?
+
+Finds a player by username or display name.
+
+```lua
+local player = Players:GetPlayerByName("PlayerName")
+```
+
+## `Players:GetPlayerByUserId` → Instance?
+
+Finds a player by numeric user ID.
+
+```lua
+local player = Players:GetPlayerByUserId(123456)
+```
+
 ## `Players:GetLocalPlayer` → Instance?
 
 Returns the local Player instance when the player cache is ready.
@@ -130,6 +209,11 @@ end
 | `GetDisplayName()` | String. |
 | `GetHumanoidDisplayName()` | String. |
 | `GetModelInstance()` | Model Instance or `nil`. |
+| `GetRootPart()` | Root body part or `nil`. |
+| `GetBodyPart(name)` | Named body part or `nil`. |
+| `IsLocalPlayer()` | Boolean. |
+| `IsAlive()` | Boolean. |
+| `GetHealthPercent()` | Number from `0..1` or `nil`. |
 
 ## Game status example
 

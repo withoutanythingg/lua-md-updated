@@ -38,14 +38,31 @@ Aliases: `create`, `stop`, `stop_all`, `is_running`, `set_interval`.
 | --- | --- | --- |
 | `game:GameID()` / `game.GameId` | integer | Universe/game ID. |
 | `game:PlaceID()` / `game.PlaceId` | integer | Current place ID. |
+| `game:GetGameId()` | integer | Alias for `GameID()`. |
+| `game:GetPlaceId()` | integer | Alias for `PlaceID()`. |
 | `game:GetService(name)` | Instance? | Supported service lookup. |
+| `game:GetWorkspace()` | Instance | Cached Workspace. |
+| `game:GetPlayers()` | Instance | Players service. |
+| `game:GetTerrain()` | Instance? | Workspace Terrain. |
+| `game:GetTeams()` | Instance? | Teams service. |
 | `Players:GetLocalPlayer()` | Instance? | Local player. |
+| `Players:GetPlayerList()` | table | Current Player instances. |
+| `Players:GetPlayersTable()` | table | Alias for `GetPlayerList()`. |
+| `Players:GetPlayerCount()` | integer | Number of players. |
+| `Players:GetPlayerByName(name)` | Instance? | Username/display-name search. |
+| `Players:GetPlayerByUserId(id)` | Instance? | User ID search. |
 | `player:GetCharacter()` | Instance? | Character model. |
 | `player:GetHumanoid()` | Instance? | Humanoid object. |
 | `player:GetUserId()` | integer | User ID. |
 | `player:GetDisplayName()` | string | Player display name. |
 | `player:GetHumanoidDisplayName()` | string | Humanoid display name. |
 | `player:GetModelInstance()` | Instance? | Model instance. |
+| `player:GetRootPart()` | Instance? | Root body part. |
+| `player:GetBodyPart(name)` | Instance? | Named body part. |
+| `player:IsLocalPlayer()` | boolean | Local-player check. |
+| `player:IsAlive()` | boolean | Humanoid health check. |
+| `player:GetHealthPercent()` | number? | Normalized health. |
+| `player:GetDistanceTo(target)` | number? | Distance to Instance/Vector3. |
 
 Globals: `game`, `workspace`, `Workspace`, `Players`, and `players`.
 
@@ -173,6 +190,8 @@ Operators: `+`, `-`, scalar `*`, scalar `/`, unary `-`, and `==`.
 | `draw.TrackLocalPlayer` | `TrackLocalPlayer(color?, scale?)` |
 | `draw.Clear` | `Clear()` |
 | `draw.Count` | `Count() -> integer` |
+| `draw.GetTextSize` | `GetTextSize(text, size?) -> width, height` |
+| `draw.GetScreenCenter` | `GetScreenCenter() -> x, y` |
 
 ## Draw windows and controls
 
@@ -196,9 +215,14 @@ IDs must remain stable between frames.
 | `draw.IsKeyPressed(key)` | boolean |
 | `draw.IsKeyDown(key)` | boolean |
 | `draw.GetScreenSize()` | width, height |
+| `input.GetScreenSize()` | width, height |
+| `input.GetScreenCenter()` | x, y |
 | `draw.GetMousePosition()` | x, y |
+| `input.GetMousePosition()` | x, y |
 | `draw.WorldToScreen(Vector3)` | x, y, visible |
 | `draw.WorldToScreen(x, y, z)` | x, y, visible |
+| `input.WorldToScreen(Vector3)` | x, y, visible |
+| `input.WorldToScreen(x, y, z)` | x, y, visible |
 
 ## Writable values
 

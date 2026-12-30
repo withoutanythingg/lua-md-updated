@@ -176,18 +176,35 @@ Operators: `+`, `-`, scalar `*`, scalar `/`, unary `-`, and `==`.
 | Method | Signature |
 | --- | --- |
 | `draw.Line` | `Line(x1, y1, x2, y2, color, thickness?)` |
+| `draw.DashedLine` / `draw.LineDashed` | `DashedLine(x1, y1, x2, y2, color, dash?, gap?, thickness?)` |
+| `draw.Arrow` | `Arrow(x1, y1, x2, y2, color, size?, thickness?)` |
+| `draw.Crosshair` | `Crosshair(x, y, size, color, thickness?, gap?, radius?)` |
 | `draw.Rect` | `Rect(x, y, w, h, color, radius?, thickness?)` |
+| `draw.RoundRect` | Alias for `Rect` |
 | `draw.RectFilled` | `RectFilled(x, y, w, h, color, radius?)` |
+| `draw.RoundRectFilled` | Alias for `RectFilled` |
+| `draw.GradientRect` | `GradientRect(x, y, w, h, color1, color2, radius?)` |
+| `draw.ShadowRect` | `ShadowRect(x, y, w, h, shadow, blur?, radius?, fill?)` |
+| `draw.CornerBox` | `CornerBox(x, y, w, h, color, corner?, thickness?)` |
+| `draw.Grid` | `Grid(x, y, w, h, cell, color, thickness?)` |
+| `draw.Separator` | `Separator(x, y, width, color, thickness?)` |
 | `draw.Circle` | `Circle(x, y, r, color, segments?, thickness?)` |
+| `draw.Ring` | Alias for `Circle` |
 | `draw.CircleFilled` | `CircleFilled(x, y, r, color, segments?)` |
+| `draw.FOVCircle` | `FOVCircle(radius, color, segments?, thickness?)` |
 | `draw.Triangle` | `Triangle(x1, y1, x2, y2, x3, y3, color, thickness?)` |
 | `draw.TriangleFilled` | `TriangleFilled(x1, y1, x2, y2, x3, y3, color)` |
 | `draw.Text` | `Text(x, y, text, color, size?)` |
+| `draw.Label` | Alias for `Text` |
 | `draw.OutlinedText` | `OutlinedText(x, y, text, color, size?, outline?)` |
 | `draw.ProgressBar` | `ProgressBar(x, y, w, h, value, color, background?, radius?)` |
 | `draw.Poly` | `Poly(points, color, thickness?, closed?)` |
 | `draw.TrackPlayer` | `TrackPlayer(player, color?, scale?)` |
 | `draw.TrackLocalPlayer` | `TrackLocalPlayer(color?, scale?)` |
+| `draw.WorldLine` | `WorldLine(first, second, color, thickness?)` or numeric coordinates |
+| `draw.WorldText` | `WorldText(position, text, color, size?, outlined?, outline?)` |
+| `draw.WorldCircle` | `WorldCircle(position, radius, color, segments?, thickness?)` |
+| `draw.WorldMarker` | `WorldMarker(position, color, label?, size?)` |
 | `draw.Clear` | `Clear()` |
 | `draw.Count` | `Count() -> integer` |
 | `draw.GetTextSize` | `GetTextSize(text, size?) -> width, height` |

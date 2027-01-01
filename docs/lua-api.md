@@ -1,10 +1,4 @@
----
-description: Full method index for every library exposed by the Lua bridge.
----
-
 # Complete API reference
-
-This is the final index of the bridge. Detailed explanations and examples are split into the library tabs in the sidebar.
 
 ## Runtime and globals
 

@@ -1,19 +1,15 @@
 ---
-description: Complete Lua bridge documentation for Melatonin.
 expanded: true
 ---
 
 # Melatonin Lua API
 
-This documentation describes the Lua bridge exposed by the built-in script editor. Every library is documented separately in the sidebar. Each method page uses the same format as the reference: return type, signature, parameters, and a runnable example.
-
 ## Runtime model
 
-1. Press **Execute** to create a fresh Lua 5.4 state.
-2. The standard Lua libraries and Melatonin libraries are registered.
-3. The current file is executed once.
-4. `on_frame(dt)` runs once per rendered frame when it is defined.
-5. Pressing Execute again stops the previous state and clears its callbacks.
+1. The standard Lua libraries and Melatonin libraries are registered.
+2. The current file is executed once.
+3. `on_frame(dt)` runs once per rendered frame when it is defined.
+4. Pressing Execute again stops the previous state and clears its callbacks.
 
 Scripts are UTF-8 `.lua` files in the `scripts` directory next to `main.exe`.
 

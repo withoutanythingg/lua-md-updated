@@ -6,12 +6,8 @@ expanded: true
 
 ## Runtime model
 
-1. The standard Lua libraries and Melatonin libraries are registered.
-2. The current file is executed once.
-3. `on_frame(dt)` runs once per rendered frame when it is defined.
-4. Pressing Execute again stops the previous state and clears its callbacks.
-
-Scripts are UTF-8 `.lua` files in the `scripts` directory next to `main.exe`.
+1. `on_frame(dt)` runs once per rendered frame when it is defined.
+2. Pressing Execute again stops the previous state and clears its callbacks.
 
 ## Libraries
 

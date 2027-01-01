@@ -1,0 +1,18 @@
+# Table of contents
+
+* [Melatonin Lua API](README.md)
+* [Thread (thread.\*)](runtime.md)
+* [Game (game.\*)](game.md)
+* [World (explorer.\*)](world.md)
+* [Instance (Instance userdata)](instance.md)
+* [Vector2 (Vector2.\*)](vector2.md)
+* [Vector3 (Vector3.\*)](vector3.md)
+* [Color3 (Color3.\*)](color3.md)
+* [CFrame (CFrame.\*)](cframe.md)
+* [Camera (camera methods)](camera.md)
+* [Draw (draw.\*)](drawing.md)
+* [Windows & controls (draw.\*)](ui.md)
+* [Input (input.\*)](input.md)
+* [Task (task.\*)](task.md)
+* [Writing values (Set\*)](writes.md)
+* [Complete API reference](lua-api.md)

@@ -1,0 +1,12 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
+site:
+  title: Melatonin Lua API
+  structure:
+    - type: space
+      key: space-docs
+      title: Melatonin Lua API
+      path: docs
+      default: true
+      content:
+        directory: ./docs

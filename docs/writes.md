@@ -53,6 +53,103 @@ workspace:SetTickRate(60)
 workspace:SetGravity(196.2)
 ```
 
+## Lighting read/write bridge
+
+The Lighting service is available through any of these forms:
+
+```lua
+local lighting = game:GetService("Lighting")
+local lighting = Lighting
+local lighting = explorer.lighting()
+```
+
+The bridge covers the current Lighting offsets. Every setter validates its input and performs a read-back check, returning `true` only when the requested value was written successfully.
+
+### Colors
+
+```lua
+lighting:SetAmbient(0xff202020)
+lighting:SetOutdoorAmbient({ 32, 32, 40, 255 })
+lighting:SetFogColor(Color3.FromRGB(18, 24, 32))
+lighting:SetColorShiftTop({ R = 40, G = 50, B = 70, A = 255 })
+lighting:SetColorShiftBottom(0xff101010)
+lighting:SetGradientTop(0xff304050)
+lighting:SetGradientBottom(0xff080808)
+lighting:SetLightColor(Color3.FromRGB(255, 240, 220))
+```
+
+Color setters accept a raw packed integer, `Color3` userdata, or a table with `R/G/B[/A]` fields. Lowercase and array forms are accepted as well.
+
+Available color methods:
+
+* `GetAmbient` / `SetAmbient`
+* `GetOutdoorAmbient` / `SetOutdoorAmbient`
+* `GetColorShiftTop` / `SetColorShiftTop`
+* `GetColorShiftBottom` / `SetColorShiftBottom`
+* `GetFogColor` / `SetFogColor`
+* `GetGradientTop` / `SetGradientTop`
+* `GetGradientBottom` / `SetGradientBottom`
+* `GetLightColor` / `SetLightColor`
+
+The underscore aliases `GetColorShift_Top`, `SetColorShift_Top`, `GetColorShift_Bottom`, and `SetColorShift_Bottom` are also available. Color getters return the raw packed 32-bit value stored by the engine.
+
+### Fog, time, and environment
+
+```lua
+local oldFogStart = lighting:GetFogStart()
+local oldFogEnd = lighting.FogEnd
+
+lighting:SetFogStart(25.0)
+lighting:SetFogEnd(1500.0)
+lighting:SetBrightness(2.0)
+lighting:SetClockTime(18.5)
+lighting:SetExposureCompensation(-0.25)
+lighting:SetEnvironmentDiffuseScale(0.5)
+lighting:SetEnvironmentSpecularScale(0.75)
+lighting:SetGeographicLatitude(41.0)
+```
+
+Available scalar methods:
+
+* `GetFogStart` / `SetFogStart`
+* `GetFogEnd` / `SetFogEnd`
+* `GetBrightness` / `SetBrightness`
+* `GetClockTime` / `SetClockTime`
+* `GetExposureCompensation` / `SetExposureCompensation`
+* `GetEnvironmentDiffuseScale` / `SetEnvironmentDiffuseScale`
+* `GetEnvironmentSpecularScale` / `SetEnvironmentSpecularScale`
+* `GetGeographicLatitude` / `SetGeographicLatitude`
+
+NaN and infinity are rejected. Fog distances and brightness must be non-negative; environment scales are limited to `0..1`; clock time is limited to `0..24`; latitude is limited to `-90..90`; exposure is limited to `-100..100`.
+
+### Shadows and sun/moon vectors
+
+```lua
+lighting:SetGlobalShadows(true)
+local direction = lighting:GetLightDirection()
+lighting:SetLightDirection(Vector3.new(0, 1, 0))
+lighting:SetSunPosition(Vector3.new(0, 1, 0))
+lighting:SetMoonPosition(Vector3.new(0, -1, 0))
+```
+
+Methods:
+
+* `GetGlobalShadows` / `SetGlobalShadows`
+* `GetLightDirection` / `SetLightDirection`
+* `GetSunPosition` / `SetSunPosition`
+* `GetMoonPosition` / `SetMoonPosition`
+
+Vector setters accept `Vector3` userdata or a table with `X/Y/Z` fields. The internal `Sky` and `Source` pointer fields are intentionally not exposed as raw writes; Sky texture setters remain available on `Sky` instances.
+
+Compact property access works for the same fields:
+
+```lua
+lighting:Set("Ambient", 0xff202020)
+lighting:Write("FogEnd", 1500.0)
+print(lighting:Read("ClockTime"))
+print(lighting.GlobalShadows)
+```
+
 ## Identity and attributes
 
 ```lua
